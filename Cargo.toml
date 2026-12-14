@@ -41,6 +41,9 @@ mockall = "0.15"
 wiremock = "0.6"
 axum-test = "21"
 tokio-test = "0.4"
+# Cliente WebSocket de SurrealDB (servidor v4.1). Sin `kv-mem`: ningún crate
+# usa el motor embebido.
+surrealdb = "4.1"
 
 [profile.release]
 lto = true
