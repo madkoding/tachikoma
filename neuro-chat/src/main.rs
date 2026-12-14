@@ -44,22 +44,22 @@ async fn main() -> Result<()> {
     .await?;
 
     let schema = vec![
-        "DEFINE TABLE conversation SCHEMAFULL",
-        "DEFINE FIELD title ON conversation TYPE option<string>",
-        "DEFINE FIELD created_at ON conversation TYPE datetime",
-        "DEFINE FIELD updated_at ON conversation TYPE datetime",
-        "DEFINE FIELD archived ON conversation TYPE bool DEFAULT false",
-        "DEFINE FIELD message_count ON conversation TYPE int DEFAULT 0",
-        "DEFINE TABLE chat_message SCHEMAFULL",
-        "DEFINE FIELD conversation_id ON chat_message TYPE string",
-        "DEFINE FIELD role ON chat_message TYPE string",
-        "DEFINE FIELD content ON chat_message TYPE string",
-        "DEFINE FIELD model ON chat_message TYPE option<string>",
-        "DEFINE FIELD tokens ON chat_message TYPE option<int>",
-        "DEFINE FIELD metadata ON chat_message TYPE object",
-        "DEFINE FIELD created_at ON chat_message TYPE datetime",
-        "DEFINE INDEX message_conversation_idx ON chat_message FIELDS conversation_id",
-        "DEFINE INDEX message_created_idx ON chat_message FIELDS created_at",
+        "DEFINE TABLE OVERWRITE conversation SCHEMAFULL",
+        "DEFINE FIELD OVERWRITE title ON conversation TYPE option<string>",
+        "DEFINE FIELD OVERWRITE created_at ON conversation TYPE datetime",
+        "DEFINE FIELD OVERWRITE updated_at ON conversation TYPE datetime",
+        "DEFINE FIELD OVERWRITE archived ON conversation TYPE bool DEFAULT false",
+        "DEFINE FIELD OVERWRITE message_count ON conversation TYPE int DEFAULT 0",
+        "DEFINE TABLE OVERWRITE chat_message SCHEMAFULL",
+        "DEFINE FIELD OVERWRITE conversation_id ON chat_message TYPE string",
+        "DEFINE FIELD OVERWRITE role ON chat_message TYPE string",
+        "DEFINE FIELD OVERWRITE content ON chat_message TYPE string",
+        "DEFINE FIELD OVERWRITE model ON chat_message TYPE option<string>",
+        "DEFINE FIELD OVERWRITE tokens ON chat_message TYPE option<int>",
+        "DEFINE FIELD OVERWRITE metadata ON chat_message TYPE object FLEXIBLE",
+        "DEFINE FIELD OVERWRITE created_at ON chat_message TYPE datetime",
+        "DEFINE INDEX OVERWRITE message_conversation_idx ON chat_message FIELDS conversation_id",
+        "DEFINE INDEX OVERWRITE message_created_idx ON chat_message FIELDS created_at",
     ];
     db.initialize_schema(&schema).await?;
 

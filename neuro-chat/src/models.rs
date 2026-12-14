@@ -3,8 +3,9 @@
 //! =============================================================================
 
 use chrono::{DateTime, Utc};
+use neuro_common::db::record_id_to_uuid;
 use serde::{Deserialize, Serialize};
-use surrealdb::sql::Thing;
+use surrealdb::types::{RecordId, RecordIdKey, SurrealValue};
 use uuid::Uuid;
 
 // ============================================================================
@@ -21,24 +22,30 @@ pub struct Conversation {
     pub message_count: i32,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 pub struct ConversationRecord {
-    pub id: Thing,
+    pub id: RecordId,
     pub title: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
-    #[serde(default)]
+    #[surreal(default)]
     pub archived: bool,
-    #[serde(default)]
+    #[surreal(default)]
     pub message_count: i32,
+}
+
+/// UUID stored as the record key: the nil UUID for a string key that is not a
+/// UUID, and a fresh one for any other kind of key (as with surrealdb 1.x).
+fn record_key_uuid(id: &RecordId) -> Uuid {
+    match &id.key {
+        RecordIdKey::String(_) | RecordIdKey::Uuid(_) => record_id_to_uuid(id).unwrap_or_default(),
+        _ => Uuid::new_v4(),
+    }
 }
 
 impl ConversationRecord {
     pub fn into_conversation(self) -> Conversation {
-        let id = match &self.id.id {
-            surrealdb::sql::Id::String(s) => Uuid::parse_str(s).unwrap_or_default(),
-            _ => Uuid::new_v4(),
-        };
+        let id = record_key_uuid(&self.id);
         Conversation {
             id,
             title: self.title,
@@ -85,25 +92,22 @@ pub struct ChatMessage {
     pub created_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 pub struct ChatMessageRecord {
-    pub id: Thing,
+    pub id: RecordId,
     pub conversation_id: String,
     pub role: String,
     pub content: String,
     pub model: Option<String>,
     pub tokens: Option<i32>,
-    #[serde(default)]
+    #[surreal(default)]
     pub metadata: serde_json::Value,
     pub created_at: DateTime<Utc>,
 }
 
 impl ChatMessageRecord {
     pub fn into_message(self) -> ChatMessage {
-        let id = match &self.id.id {
-            surrealdb::sql::Id::String(s) => Uuid::parse_str(s).unwrap_or_default(),
-            _ => Uuid::new_v4(),
-        };
+        let id = record_key_uuid(&self.id);
         let conversation_id = Uuid::parse_str(&self.conversation_id).unwrap_or_default();
         let role = match self.role.as_str() {
             "user" => MessageRole::User,
