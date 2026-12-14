@@ -5,6 +5,7 @@
 //! =============================================================================
 
 mod pool;
+pub(crate) mod record_id;
 mod surreal_checklist_repository;
 mod surreal_kanban_repository;
 mod surreal_music_repository;

@@ -3,8 +3,7 @@
 //! =============================================================================
 
 use async_trait::async_trait;
-use serde::Deserialize;
-use surrealdb::sql::Thing;
+use surrealdb::types::{RecordId, SurrealValue};
 use uuid::Uuid;
 
 use crate::domain::entities::music::{
@@ -13,6 +12,7 @@ use crate::domain::entities::music::{
 };
 use crate::domain::errors::DomainError;
 use crate::domain::ports::music_repository::MusicRepository;
+use crate::infrastructure::database::record_id::record_id_to_uuid;
 use crate::infrastructure::database::DatabasePool;
 
 /// SurrealDB implementation of MusicRepository
@@ -25,17 +25,17 @@ pub struct SurrealMusicRepository {
 // Internal Record Types (with SurrealDB Thing IDs)
 // =============================================================================
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 struct PlaylistRecord {
-    id: Thing,
+    id: RecordId,
     name: String,
     description: Option<String>,
     cover_url: Option<String>,
-    #[serde(default)]
+    #[surreal(default)]
     is_favorites: bool,
-    #[serde(default)]
+    #[surreal(default)]
     is_suggestions: bool,
-    #[serde(default)]
+    #[surreal(default)]
     last_suggestions_update: Option<chrono::DateTime<chrono::Utc>>,
     shuffle: bool,
     repeat_mode: String,
@@ -45,9 +45,9 @@ struct PlaylistRecord {
     updated_at: chrono::DateTime<chrono::Utc>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 struct SongRecord {
-    id: Thing,
+    id: RecordId,
     playlist_id: String,
     youtube_id: String,
     youtube_url: String,
@@ -59,7 +59,7 @@ struct SongRecord {
     thumbnail_url: Option<String>,
     song_order: i32,
     play_count: i32,
-    #[serde(default)]
+    #[surreal(default)]
     is_liked: bool,
     last_played: Option<chrono::DateTime<chrono::Utc>>,
     created_at: chrono::DateTime<chrono::Utc>,
@@ -69,8 +69,27 @@ struct SongRecord {
 // Helper Functions
 // =============================================================================
 
-fn thing_to_uuid(thing: &Thing) -> Uuid {
-    Uuid::parse_str(&thing.id.to_raw()).unwrap_or_else(|_| Uuid::nil())
+#[derive(Debug, Clone, SurrealValue)]
+struct ListeningRecord {
+    id: RecordId,
+    song_id: String,
+    youtube_id: String,
+    title: String,
+    artist: Option<String>,
+    listened_at: chrono::DateTime<chrono::Utc>,
+}
+
+/// Equalizer settings as stored. `bands` is a plain `array` field whose default
+/// holds integers, so its numbers are read whatever their kind.
+#[derive(Debug, Clone, SurrealValue)]
+struct EqualizerRecord {
+    enabled: bool,
+    preset: Option<String>,
+    bands: Vec<serde_json::Value>,
+}
+
+fn thing_to_uuid(id: &RecordId) -> Uuid {
+    record_id_to_uuid(id).unwrap_or_else(Uuid::nil)
 }
 
 impl From<PlaylistRecord> for Playlist {
@@ -89,6 +108,33 @@ impl From<PlaylistRecord> for Playlist {
             total_duration: record.total_duration,
             created_at: record.created_at,
             updated_at: record.updated_at,
+        }
+    }
+}
+
+impl From<ListeningRecord> for ListeningEntry {
+    fn from(record: ListeningRecord) -> Self {
+        ListeningEntry {
+            id: thing_to_uuid(&record.id),
+            song_id: Uuid::parse_str(&record.song_id).unwrap_or_else(|_| Uuid::nil()),
+            youtube_id: record.youtube_id,
+            title: record.title,
+            artist: record.artist,
+            listened_at: record.listened_at,
+        }
+    }
+}
+
+impl From<EqualizerRecord> for EqualizerSettings {
+    fn from(record: EqualizerRecord) -> Self {
+        EqualizerSettings {
+            enabled: record.enabled,
+            preset: record.preset,
+            bands: record
+                .bands
+                .iter()
+                .map(|b| b.as_f64().unwrap_or(0.0) as f32)
+                .collect(),
         }
     }
 }
@@ -539,7 +585,7 @@ impl MusicRepository for SurrealMusicRepository {
         song_ids: Vec<Uuid>,
     ) -> Result<(), DomainError> {
         for (index, song_id) in song_ids.iter().enumerate() {
-            let query = "UPDATE song SET song_order = $order WHERE id = type::thing(\"song\", $song_id) AND playlist_id = $playlist_id";
+            let query = "UPDATE song SET song_order = $order WHERE id = type::record(\"song\", $song_id) AND playlist_id = $playlist_id";
             self.pool
                 .client()
                 .query(query)
@@ -576,11 +622,11 @@ impl MusicRepository for SurrealMusicRepository {
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;
 
-        let history: Vec<ListeningEntry> = result
+        let history: Vec<ListeningRecord> = result
             .take(0)
             .map_err(|e| DomainError::database(e.to_string()))?;
 
-        Ok(history)
+        Ok(history.into_iter().map(ListeningEntry::from).collect())
     }
 
     async fn get_most_played_songs(&self, limit: usize) -> Result<Vec<Song>, DomainError> {
@@ -607,11 +653,15 @@ impl MusicRepository for SurrealMusicRepository {
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;
 
-        let settings: Vec<EqualizerSettings> = result
+        let settings: Vec<EqualizerRecord> = result
             .take(0)
             .map_err(|e| DomainError::database(e.to_string()))?;
 
-        Ok(settings.into_iter().next().unwrap_or_default())
+        Ok(settings
+            .into_iter()
+            .next()
+            .map(EqualizerSettings::from)
+            .unwrap_or_default())
     }
 
     async fn save_equalizer_settings(
@@ -675,7 +725,7 @@ impl MusicRepository for SurrealMusicRepository {
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;
 
-        #[derive(Debug, Deserialize)]
+        #[derive(Debug, SurrealValue)]
         struct SumResult {
             total: Option<i64>,
         }
