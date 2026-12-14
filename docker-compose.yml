@@ -17,11 +17,14 @@ services:
   # nodes with vector embeddings for semantic search (GraphRAG pattern).
   # ===========================================================================
   surrealdb:
-    image: surrealdb/surrealdb:v1.5.6
+    image: surrealdb/surrealdb:v4.1.0
     container_name: neuro-surrealdb
     restart: unless-stopped
     user: root
-    command: start --user ${SURREAL_USER:-root} --pass ${SURREAL_PASS:-neuroos_secret_2024} --log info file:/data/neuro.db
+    # SurrealDB 4 only stores data with SurrealKV (`file:`/RocksDB was removed).
+    # The data lives in a new path inside the same volume, so the 1.x data in
+    # /data/neuro.db stays untouched until it is migrated (see the PR notes).
+    command: start --bind 0.0.0.0:8000 --user ${SURREAL_USER:-root} --pass ${SURREAL_PASS:-neuroos_secret_2024} --log info surrealkv:///data/neuro-v4.db
     ports:
       - "8000:8000"
     volumes:
@@ -29,7 +32,8 @@ services:
     networks:
       - neuro-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      # The 4.x image has no curl; the server binary checks itself.
+      test: ["CMD", "/surreal", "isready", "--endpoint", "http://localhost:8000"]
       interval: 15s
       timeout: 5s
       retries: 5
