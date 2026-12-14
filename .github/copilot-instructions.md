@@ -355,11 +355,11 @@ RUN cargo build --release
 3. Usar `cargo chef prepare` para generar recipe.json
 4. Usar `cargo chef cook` para compilar dependencias
 
-## SurrealDB v1.5.6: Configuración y Compatibilidad
+## SurrealDB v4.1: Configuración y Compatibilidad
 
-### ⚠️ IMPORTANTE: Usar SurrealDB versión 1.5.6
+### ⚠️ IMPORTANTE: Usar SurrealDB versión 4.1
 
-El proyecto usa **SurrealDB v1.5.6** tanto en el servidor como en los clientes Rust. NO usar versiones 2.x ya que hay incompatibilidades de protocolo y sintaxis.
+El proyecto usa **SurrealDB v4.1** en el servidor (`surrealdb/surrealdb:v4.1.0`) y el crate `surrealdb = "4.1"` en los clientes Rust. Cliente y servidor deben ser de la misma versión mayor: el protocolo y SurrealQL cambian entre versiones mayores.
 
 ### 📋 Resumen de Consideraciones Críticas
 
@@ -367,41 +367,56 @@ El proyecto usa **SurrealDB v1.5.6** tanto en el servidor como en los clientes R
 |----------|----------|
 | **FIELD id en SCHEMAFULL** | **NO definir** - SurrealDB maneja IDs automáticamente |
 | Conexión WebSocket | Quitar prefijo `ws://` de la URL |
-| Sintaxis `IF NOT EXISTS` | NO usar, no soportado en 1.5.x |
-| `TYPE RELATION` | Usar tabla normal con campos `in/out` |
-| Record IDs | Usar `Thing` para deserializar, convertir a `Uuid` |
+| Schema idempotente | `DEFINE ... OVERWRITE` (redefinir sin `OVERWRITE` da error "already exists") |
+| Tablas de relaciones | `DEFINE TABLE ... TYPE RELATION IN a OUT b` (`RELATE` falla en una tabla NORMAL) |
+| Campos `object` con contenido libre | `TYPE object FLEXIBLE` (en SCHEMAFULL las claves anidadas no definidas dan error) |
+| Record IDs | `surrealdb::types::RecordId` para leer, convertir a `Uuid` |
+| Structs que se leen o se enlazan | `#[derive(SurrealValue)]`, no `serde::Deserialize` |
+| Record ID dinámico en SQL | `type::record('tabla', $id)` (`type::thing` ya no existe) |
+| `UPDATE` de un registro inexistente | No lo crea: usar `UPSERT` si debe crearlo |
+| `math::max` sin filas | Devuelve `-inf`: usar `ORDER BY ... DESC LIMIT 1` |
+| Tabla no definida | `SELECT` falla con "table does not exist": definir todas las tablas al arrancar |
 | Valores opcionales vacíos | Usar `NONE`, NO `null` |
-| Timestamps | Usar `time::now()` en SQL, NO pasar datetime de Rust |
 | `.create().content()` con ID | NO incluir `id` en el struct content |
 | `DELETE` no devuelve registro | Verificar existencia antes de eliminar |
-| API builder vs SQL | Preferir SQL queries directas |
 
 ### Versiones requeridas:
 
 | Componente | Versión | Notas |
 |------------|---------|-------|
-| SurrealDB Server (Docker) | `surrealdb/surrealdb:v1.5.6` | En docker-compose.yml |
-| Cliente Rust | `surrealdb = "1.5"` | En Cargo.toml |
-| Storage Engine | `file:/data/tachikoma.db` | NO usar `surrealkv` |
+| SurrealDB Server (Docker) | `surrealdb/surrealdb:v4.1.0` | En docker-compose.yml |
+| Cliente Rust | `surrealdb = "4.1"` | En `[workspace.dependencies]` del Cargo.toml raíz |
+| Storage Engine | `surrealkv:///data/neuro-v4.db` | `file:` ya no existe en 4.x |
 
 ### Configuración en docker-compose.yml:
 
 ```yaml
 surrealdb:
-  image: surrealdb/surrealdb:v1.5.6  # ⚠️ Fijar versión, NO usar :latest
-  command: start --user root --pass secret --log info file:/data/tachikoma.db
+  image: surrealdb/surrealdb:v4.1.0  # ⚠️ Fijar versión, NO usar :latest
+  user: root
+  command: start --bind 0.0.0.0:8000 --user root --pass secret --log info surrealkv:///data/neuro-v4.db
+  healthcheck:
+    # La imagen 4.x no trae curl
+    test: ["CMD", "/surreal", "isready", "--endpoint", "http://localhost:8000"]
 ```
 
 ### Configuración en Cargo.toml:
 
 ```toml
+# Cargo.toml raíz
+[workspace.dependencies]
+surrealdb = "4.1"
+
+# Cargo.toml de cada crate
 [dependencies]
-surrealdb = { version = "1.5", features = ["kv-mem"] }
+surrealdb = { workspace = true }
 ```
+
+Sin la feature `kv-mem`: los servicios solo se conectan por WebSocket y no usan el motor embebido.
 
 ### Conexión al WebSocket - Quitar prefijo ws://
 
-El cliente SurrealDB 1.5.x espera solo `host:port`, sin el esquema `ws://`:
+El cliente `Surreal::new::<Ws>` espera solo `host:port`, sin el esquema `ws://`:
 
 ```rust
 pub async fn connect(config: &Config) -> Result<Self, Box<dyn std::error::Error>> {
@@ -409,10 +424,14 @@ pub async fn connect(config: &Config) -> Result<Self, Box<dyn std::error::Error>
     let db_url = config.database_url
         .replace("ws://", "")
         .replace("wss://", "");
-    
-    tracing::info!("Connecting to database at: {}", db_url);
-    
+
     let client = Surreal::new::<Ws>(&db_url).await?;
+    client
+        .signin(Root {
+            username: user.to_string(),
+            password: pass.to_string(),
+        })
+        .await?;
     // ...
 }
 ```
@@ -422,108 +441,114 @@ pub async fn connect(config: &Config) -> Result<Self, Box<dyn std::error::Error>
 SurrealDB maneja automáticamente el `id` de los records. Si defines `DEFINE FIELD id ON table TYPE string`, causarás un conflicto cuando intentes hacer UPDATE o CREATE:
 
 ```rust
-// ❌ INCORRECTO - Esto causa "expected a string" error en UPDATE
+// ❌ INCORRECTO
 let schema = r#"
-    DEFINE TABLE conversation SCHEMAFULL;
-    DEFINE FIELD id ON conversation TYPE string;  -- ❌ NO HACER ESTO
-    DEFINE FIELD title ON conversation TYPE string;
+    DEFINE TABLE OVERWRITE conversation SCHEMAFULL;
+    DEFINE FIELD OVERWRITE id ON conversation TYPE string;  -- ❌ NO HACER ESTO
 "#;
 
 // ✅ CORRECTO - Dejar que SurrealDB maneje el id automáticamente
 let schema = r#"
-    DEFINE TABLE conversation SCHEMAFULL;
-    -- NO definir FIELD id - SurrealDB lo maneja automáticamente
-    DEFINE FIELD title ON conversation TYPE option<string>;
-    DEFINE FIELD created_at ON conversation TYPE datetime;
+    DEFINE TABLE OVERWRITE conversation SCHEMAFULL;
+    DEFINE FIELD OVERWRITE title ON conversation TYPE option<string>;
+    DEFINE FIELD OVERWRITE created_at ON conversation TYPE datetime;
 "#;
 ```
 
-Si ya tienes este problema, elimina el campo con:
-```sql
-REMOVE FIELD id ON conversation;
-REMOVE INDEX conversation_id_idx ON conversation;  -- Si existe
-```
+### Sintaxis de Schema: OVERWRITE, TYPE RELATION y FLEXIBLE
 
-### Sintaxis de Schema - NO usar IF NOT EXISTS ni TYPE RELATION
-
-SurrealDB 1.5.x NO soporta:
-- `DEFINE TABLE IF NOT EXISTS` 
-- `DEFINE FIELD IF NOT EXISTS`
-- `DEFINE INDEX IF NOT EXISTS`
-- `TYPE RELATION FROM table TO table`
+El schema se ejecuta en cada arranque. En 4.x, volver a definir una tabla, campo o índice que ya existe da error, así que cada `DEFINE` lleva `OVERWRITE` (mantiene los datos y los campos de la tabla):
 
 ```rust
-// ❌ INCORRECTO - Sintaxis de SurrealDB 2.x
-let schema = r#"
-    DEFINE TABLE IF NOT EXISTS memory SCHEMAFULL;
-    DEFINE TABLE related_to SCHEMAFULL TYPE RELATION FROM memory TO memory;
-"#;
+let schema = [
+    "DEFINE TABLE OVERWRITE memory SCHEMAFULL",
+    "DEFINE FIELD OVERWRITE content ON memory TYPE string",
+    // Objeto con claves libres: sin FLEXIBLE, una clave no definida da error
+    "DEFINE FIELD OVERWRITE metadata ON memory TYPE object FLEXIBLE",
+    "DEFINE INDEX OVERWRITE memory_type_idx ON memory FIELDS memory_type",
 
-// ✅ CORRECTO - Sintaxis de SurrealDB 1.5.x
-let schema = r#"
-    DEFINE TABLE memory SCHEMAFULL;
-    
-    -- Para relaciones, usar tabla normal con campos in/out
-    DEFINE TABLE related_to SCHEMAFULL;
-    DEFINE FIELD in ON related_to TYPE record(memory);
-    DEFINE FIELD out ON related_to TYPE record(memory);
-"#;
+    // Tabla de aristas para RELATE
+    "DEFINE TABLE OVERWRITE related_to SCHEMAFULL TYPE RELATION IN memory OUT memory",
+    "DEFINE FIELD OVERWRITE in ON related_to TYPE record<memory>",
+    "DEFINE FIELD OVERWRITE out ON related_to TYPE record<memory>",
+];
 ```
 
-### Manejo de Record IDs con Thing
+`FLEXIBLE` va después del tipo (`TYPE object FLEXIBLE`).
 
-SurrealDB devuelve los IDs como objetos `Thing`, no como strings o UUIDs:
+### Manejo de Record IDs con RecordId
+
+SurrealDB devuelve los IDs como `surrealdb::types::RecordId` (`table` y `key` públicos). Los structs que se leen con `.take()` o se enlazan con `.bind()` derivan `SurrealValue`:
 
 ```rust
-use surrealdb::sql::Thing;
+use surrealdb::types::{RecordId, RecordIdKey, SurrealValue};
 
 // Struct para deserializar desde DB
-#[derive(Deserialize)]
+#[derive(SurrealValue)]
 struct PlaylistRecord {
-    id: Thing,  // ⚠️ Usar Thing, no Uuid
+    id: RecordId,  // ⚠️ Usar RecordId, no Uuid
     name: String,
+    #[surreal(default)]
+    song_count: i32,
 }
 
-// Struct para uso en la aplicación
-struct Playlist {
-    id: Uuid,
-    name: String,
-}
-
-// Helper para convertir Thing a UUID
-fn thing_to_uuid(thing: &Thing) -> Option<Uuid> {
-    match &thing.id {
-        surrealdb::sql::Id::String(s) => Uuid::parse_str(s).ok(),
+// Helper para convertir RecordId a UUID
+fn record_id_to_uuid(id: &RecordId) -> Option<Uuid> {
+    match &id.key {
+        RecordIdKey::String(s) => Uuid::parse_str(s).ok(),
+        RecordIdKey::Uuid(u) => Some(u.into_inner()),
         _ => None,
     }
 }
-
-impl From<PlaylistRecord> for Playlist {
-    fn from(record: PlaylistRecord) -> Self {
-        Playlist {
-            id: thing_to_uuid(&record.id).unwrap_or_default(),
-            name: record.name,
-        }
-    }
-}
 ```
+
+Los atributos de serde no aplican: usar `#[surreal(rename = "...")]`, `#[surreal(default)]` o `#[surreal(default = "funcion")]`. Un campo que no es `Option` y puede faltar en el registro necesita `#[surreal(default)]`.
+
+Las conversiones numéricas son estrictas: un `f64` no se lee desde un `int` (definir el campo como `TYPE float` para que la base lo convierta), y un `Option<T>` se lee desde `NONE` pero no desde `null`.
 
 ### Queries con Record IDs:
 
 ```rust
-// ✅ CORRECTO - Usar sintaxis directa de record ID
+// ✅ CORRECTO - Record ID dinámico con type::record y bind
+client
+    .query("SELECT * FROM type::record('playlist', $id)")
+    .bind(("id", id.to_string()))
+    .await?;
+
+// ✅ También válido - Sintaxis directa con backticks
 let query = format!("SELECT * FROM playlist:`{}`", id);
 
-// Para crear relaciones (graph edges):
-let query = format!(
-    "RELATE memory:`{}`->related_to->memory:`{}`",
-    from_id, to_id
-);
+// Para crear relaciones (graph edges), enlazar RecordId:
+client
+    .query("RELATE $from->related_to->$to SET created_at = time::now()")
+    .bind(("from", RecordId::new("memory", from_id.to_string())))
+    .bind(("to", RecordId::new("memory", to_id.to_string())))
+    .await?;
+```
+
+### ⚠️ UPDATE no crea registros: usar UPSERT
+
+En 4.x, `UPDATE tabla:id` sobre un registro que no existe no hace nada. Si el registro debe crearse cuando falta, usar `UPSERT`:
+
+```rust
+let sql = r#"UPSERT type::record('conversation', $id) SET
+        title = $title,
+        updated_at = time::now()
+    "#;
+```
+
+### ⚠️ Máximo de una columna: no usar math::max con GROUP ALL
+
+Con 0 filas, `SELECT math::max(x) AS max_order ... GROUP ALL` devuelve `-inf`, que no se puede leer como entero:
+
+```rust
+// ✅ CORRECTO - Sin filas no devuelve nada (None)
+"SELECT column_order AS max_order FROM kanban_column WHERE board_id = $id ORDER BY max_order DESC LIMIT 1"
 ```
 
 ### ⚠️ Usar NONE en lugar de null para campos Option
 
-SurrealDB 1.5.x NO acepta `null` para campos `option<T>`. Usar `NONE`:
+Los campos `option<T>` aceptan `NONE`, no `null`:
 
 ```rust
 // ❌ INCORRECTO - Causa error "expected option<datetime>"
@@ -541,43 +566,30 @@ let query = format!(r#"
 "#, id);
 ```
 
-### ⚠️ Usar time::now() para timestamps en SQL
+Desde Rust, un `Option::None` enlazado con `.bind()` se envía como `NONE`.
 
-NO pasar `chrono::Utc::now()` como parámetro. SurrealDB tiene problemas deserializando datetime de Rust. Usar `time::now()` en el SQL:
+### Timestamps
+
+Usar `time::now()` en el SQL o enlazar un `chrono::DateTime<Utc>` (implementa `SurrealValue` como `datetime`):
 
 ```rust
-// ❌ INCORRECTO - Error de deserialización de datetime
-let now = chrono::Utc::now();
-let query = "CREATE record SET created_at = $now";
-client.query(query).bind(("now", now)).await?;
-
-// ✅ CORRECTO - Usar time::now() en SQL
-let query = format!(r#"
-    CREATE checklist:`{}` SET
+let query = r#"
+    CREATE type::record('checklist', $id) SET
         title = $title,
         created_at = time::now(),
         updated_at = time::now()
-"#, id);
+"#;
 ```
 
 ### ⚠️ NO pasar ID en content al usar .create()
 
-Cuando usas `.create(("table", id)).content(data)`, NO incluyas el `id` en el struct de data:
+Cuando usas `.create(("table", id)).content(data)` o `CONTENT $record`, NO incluyas el `id` en el struct de data. Usar un struct sin `id` o SQL con `SET`:
 
 ```rust
-// ❌ INCORRECTO - ID duplicado causa error
-let checklist = Checklist { id, title, ... };
-client.create(("checklist", id.to_string()))
-    .content(&checklist)  // ❌ checklist tiene id
-    .await?;
-
-// ✅ CORRECTO - Usar SQL query sin ID en el contenido
-let query = format!(r#"
-    CREATE checklist:`{}` SET
-        title = $title,
-        priority = $priority
-"#, id);
-client.query(&query)
+// ✅ CORRECTO - SQL query sin ID en el contenido
+client
+    .query("CREATE type::record('checklist', $id) SET title = $title, priority = $priority")
+    .bind(("id", id.to_string()))
     .bind(("title", data.title))
     .bind(("priority", data.priority))
     .await?;
@@ -585,53 +597,40 @@ client.query(&query)
 
 ### ⚠️ DELETE no devuelve el registro eliminado
 
-En SurrealDB 1.5.x, `DELETE` devuelve array vacío, no el registro eliminado. Verificar existencia antes:
+`DELETE` devuelve array vacío, no el registro eliminado. Verificar existencia antes:
 
 ```rust
-// ❌ INCORRECTO - deleted siempre será None
-let query = format!("DELETE checklist:`{}`", id);
-let mut result = client.query(&query).await?;
-let deleted: Option<ChecklistRecord> = result.take(0)?;
-Ok(deleted.is_some())  // Siempre false!
-
-// ✅ CORRECTO - Verificar existencia primero
 pub async fn delete_checklist(&self, id: Uuid) -> Result<bool, Error> {
     // Primero verificar si existe
-    let exists = self.get_checklist(id).await?;
-    if exists.is_none() {
+    if self.get_checklist(id).await?.is_none() {
         return Ok(false);
     }
 
     // Luego eliminar
-    let query = format!("DELETE checklist:`{}`", id);
-    self.client.query(&query).await?;
-    
+    self.client
+        .query("DELETE type::record('checklist', $id)")
+        .bind(("id", id.to_string()))
+        .await?;
+
     Ok(true)
 }
 ```
 
 ### Patrón recomendado: SQL queries vs API builder
 
-Preferir SQL queries directas sobre el API builder para evitar problemas de serialización:
+Preferir SQL queries directas con bindings sobre el API builder:
 
 ```rust
-// ❌ EVITAR - API builder tiene problemas con tipos complejos
-let created: Option<Checklist> = client
-    .create(("checklist", id.to_string()))
-    .content(&data)
-    .await?;
-
-// ✅ PREFERIR - SQL queries con bindings
-let query = format!(r#"
-    CREATE checklist:`{}` SET
-        title = $title,
-        description = $description,
-        priority = $priority,
-        created_at = time::now(),
-        updated_at = time::now()
-"#, id);
-
-let mut result = client.query(&query)
+let mut result = client
+    .query(r#"
+        CREATE type::record('checklist', $id) SET
+            title = $title,
+            description = $description,
+            priority = $priority,
+            created_at = time::now(),
+            updated_at = time::now()
+    "#)
+    .bind(("id", id.to_string()))
     .bind(("title", data.title))
     .bind(("description", data.description))
     .bind(("priority", data.priority.unwrap_or(3)))
@@ -642,18 +641,17 @@ let record: Option<ChecklistRecord> = result.take(0)?;
 
 ### Patrón completo: Structs Record para deserialización
 
-Usar structs separados para DB (con Thing) y aplicación (con Uuid):
+Usar structs separados para DB (con `RecordId` y `SurrealValue`) y aplicación (con `Uuid` y serde):
 
 ```rust
-use surrealdb::sql::Thing;
+use chrono::{DateTime, Utc};
+use surrealdb::types::{RecordId, SurrealValue};
 use uuid::Uuid;
 
-// ============================================
 // Struct para deserializar desde SurrealDB
-// ============================================
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 pub struct ChecklistRecord {
-    pub id: Thing,  // SurrealDB devuelve Thing
+    pub id: RecordId,  // SurrealDB devuelve RecordId
     pub title: String,
     pub description: Option<String>,
     pub priority: i32,
@@ -661,9 +659,7 @@ pub struct ChecklistRecord {
     pub updated_at: DateTime<Utc>,
 }
 
-// ============================================
-// Struct para uso en la aplicación
-// ============================================
+// Struct para uso en la aplicación (JSON hacia los frontends)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Checklist {
     pub id: Uuid,  // Aplicación usa Uuid
@@ -674,20 +670,10 @@ pub struct Checklist {
     pub updated_at: DateTime<Utc>,
 }
 
-// ============================================
-// Conversión Thing -> Uuid
-// ============================================
-fn thing_to_uuid(thing: &Thing) -> Option<Uuid> {
-    match &thing.id {
-        surrealdb::sql::Id::String(s) => Uuid::parse_str(s).ok(),
-        _ => None,
-    }
-}
-
 impl From<ChecklistRecord> for Checklist {
     fn from(record: ChecklistRecord) -> Self {
         Checklist {
-            id: thing_to_uuid(&record.id).unwrap_or_default(),
+            id: record_id_to_uuid(&record.id).unwrap_or_default(),
             title: record.title,
             description: record.description,
             priority: record.priority,
@@ -697,12 +683,12 @@ impl From<ChecklistRecord> for Checklist {
     }
 }
 
-// ============================================
 // Uso en queries
-// ============================================
 pub async fn get_all(&self) -> Result<Vec<Checklist>, Error> {
-    let query = "SELECT * FROM checklist ORDER BY created_at DESC";
-    let mut result = self.client.query(query).await?;
+    let mut result = self
+        .client
+        .query("SELECT * FROM checklist ORDER BY created_at DESC")
+        .await?;
     let records: Vec<ChecklistRecord> = result.take(0)?;
     Ok(records.into_iter().map(Checklist::from).collect())
 }
