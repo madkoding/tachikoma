@@ -134,9 +134,9 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/chat", post(handlers::send_message))
         .route("/chat/stream", post(handlers::stream_message))
         .route("/chat/conversations", get(handlers::list_conversations))
-        .route("/chat/conversations/:id", get(handlers::get_conversation))
+        .route("/chat/conversations/{id}", get(handlers::get_conversation))
         .route(
-            "/chat/conversations/:id",
+            "/chat/conversations/{id}",
             delete(handlers::delete_conversation),
         )
         // Voice Synthesis
@@ -147,17 +147,20 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/memories", get(handlers::list_memories))
         .route("/memories", post(handlers::create_memory))
         .route("/memories/search", post(handlers::search_memories))
-        .route("/memories/:id", get(handlers::get_memory))
-        .route("/memories/:id", patch(handlers::update_memory))
-        .route("/memories/:id", delete(handlers::delete_memory))
+        .route("/memories/{id}", get(handlers::get_memory))
+        .route("/memories/{id}", patch(handlers::update_memory))
+        .route("/memories/{id}", delete(handlers::delete_memory))
         .route(
-            "/memories/:id/relations",
+            "/memories/{id}/relations",
             get(handlers::get_memory_relations),
         )
-        .route("/memories/:id/related", get(handlers::get_related_memories))
+        .route(
+            "/memories/{id}/related",
+            get(handlers::get_related_memories),
+        )
         .route("/memories/relations", post(handlers::create_relation))
         .route(
-            "/memories/:from_id/relations/:to_id",
+            "/memories/{from_id}/relations/{to_id}",
             delete(handlers::delete_relation),
         )
         // Graph Admin
@@ -195,43 +198,46 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         // Checklists data layer
         .route("/data/checklists", get(handlers::list_checklists))
         .route("/data/checklists", post(handlers::create_checklist))
-        .route("/data/checklists/:id", get(handlers::get_checklist))
-        .route("/data/checklists/:id", patch(handlers::update_checklist))
-        .route("/data/checklists/:id", delete(handlers::delete_checklist))
+        .route("/data/checklists/{id}", get(handlers::get_checklist))
+        .route("/data/checklists/{id}", patch(handlers::update_checklist))
+        .route("/data/checklists/{id}", delete(handlers::delete_checklist))
         .route(
-            "/data/checklists/:id/items",
+            "/data/checklists/{id}/items",
             get(handlers::list_checklist_items),
         )
         .route(
-            "/data/checklists/:id/items",
+            "/data/checklists/{id}/items",
             post(handlers::create_checklist_item),
         )
         .route(
-            "/data/checklists/items/:id",
+            "/data/checklists/items/{id}",
             patch(handlers::update_checklist_item),
         )
         .route(
-            "/data/checklists/items/:id/toggle",
+            "/data/checklists/items/{id}/toggle",
             post(handlers::toggle_checklist_item),
         )
         .route(
-            "/data/checklists/items/:id",
+            "/data/checklists/items/{id}",
             delete(handlers::delete_checklist_item),
         )
         // Music data layer - Playlists
         .route("/data/playlists", get(handlers::list_playlists))
         .route("/data/playlists", post(handlers::create_playlist))
-        .route("/data/playlists/:id", get(handlers::get_playlist))
-        .route("/data/playlists/:id", patch(handlers::update_playlist))
-        .route("/data/playlists/:id", delete(handlers::delete_playlist))
+        .route("/data/playlists/{id}", get(handlers::get_playlist))
+        .route("/data/playlists/{id}", patch(handlers::update_playlist))
+        .route("/data/playlists/{id}", delete(handlers::delete_playlist))
         .route(
-            "/data/playlists/:id/songs",
+            "/data/playlists/{id}/songs",
             get(handlers::list_playlist_songs),
         )
-        .route("/data/playlists/:id/songs", post(handlers::create_song))
-        .route("/data/playlists/:id/reorder", post(handlers::reorder_songs))
+        .route("/data/playlists/{id}/songs", post(handlers::create_song))
         .route(
-            "/data/playlists/:id/suggestions-timestamp",
+            "/data/playlists/{id}/reorder",
+            post(handlers::reorder_songs),
+        )
+        .route(
+            "/data/playlists/{id}/suggestions-timestamp",
             post(handlers::update_suggestions_timestamp),
         )
         // Music data layer - Songs
@@ -240,11 +246,11 @@ pub fn create_router(state: Arc<AppState>) -> Router {
             "/data/songs/by-youtube-id",
             get(handlers::get_song_by_youtube_id),
         )
-        .route("/data/songs/:id", get(handlers::get_song))
-        .route("/data/songs/:id", patch(handlers::update_song))
-        .route("/data/songs/:id", delete(handlers::delete_song))
+        .route("/data/songs/{id}", get(handlers::get_song))
+        .route("/data/songs/{id}", patch(handlers::update_song))
+        .route("/data/songs/{id}", delete(handlers::delete_song))
         .route(
-            "/data/songs/:id/play",
+            "/data/songs/{id}/play",
             post(handlers::increment_song_play_count),
         )
         // Music data layer - History & Stats
@@ -265,67 +271,70 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         // Kanban data layer - Boards
         .route("/data/kanban/boards", get(handlers::list_boards))
         .route("/data/kanban/boards", post(handlers::create_board))
-        .route("/data/kanban/boards/:id", get(handlers::get_board))
-        .route("/data/kanban/boards/:id", patch(handlers::update_board))
-        .route("/data/kanban/boards/:id", delete(handlers::delete_board))
+        .route("/data/kanban/boards/{id}", get(handlers::get_board))
+        .route("/data/kanban/boards/{id}", patch(handlers::update_board))
+        .route("/data/kanban/boards/{id}", delete(handlers::delete_board))
         // Kanban data layer - Columns
         .route(
-            "/data/kanban/boards/:board_id/columns",
+            "/data/kanban/boards/{board_id}/columns",
             post(handlers::create_column),
         )
         .route(
-            "/data/kanban/columns/:column_id",
+            "/data/kanban/columns/{column_id}",
             patch(handlers::update_column),
         )
         .route(
-            "/data/kanban/columns/:column_id/reorder",
+            "/data/kanban/columns/{column_id}/reorder",
             post(handlers::reorder_column),
         )
         .route(
-            "/data/kanban/columns/:column_id",
+            "/data/kanban/columns/{column_id}",
             delete(handlers::delete_column),
         )
         // Kanban data layer - Cards
         .route(
-            "/data/kanban/columns/:column_id/cards",
+            "/data/kanban/columns/{column_id}/cards",
             post(handlers::create_card),
         )
-        .route("/data/kanban/cards/:card_id", patch(handlers::update_card))
+        .route("/data/kanban/cards/{card_id}", patch(handlers::update_card))
         .route(
-            "/data/kanban/cards/:card_id/move",
+            "/data/kanban/cards/{card_id}/move",
             post(handlers::move_card),
         )
-        .route("/data/kanban/cards/:card_id", delete(handlers::delete_card))
+        .route(
+            "/data/kanban/cards/{card_id}",
+            delete(handlers::delete_card),
+        )
         // =====================================================================
         // API Gateway - Proxy to Microservices
         // =====================================================================
         // Checklists microservice proxy
         .route("/checklists", any(handlers::proxy_checklists))
-        .route("/checklists/*path", any(handlers::proxy_checklists))
+        .route("/checklists/{*path}", any(handlers::proxy_checklists))
         // Music microservice proxy
         .route("/music", any(handlers::proxy_music))
-        .route("/music/*path", any(handlers::proxy_music))
+        .route("/music/{*path}", any(handlers::proxy_music))
         // Pomodoro microservice proxy
         .route("/pomodoro", any(handlers::proxy_pomodoro))
-        .route("/pomodoro/*path", any(handlers::proxy_pomodoro))
+        .route("/pomodoro/{*path}", any(handlers::proxy_pomodoro))
         // Kanban microservice proxy
         .route("/kanban", any(handlers::proxy_kanban))
-        .route("/kanban/*path", any(handlers::proxy_kanban))
+        .route("/kanban/{*path}", any(handlers::proxy_kanban))
         // Note microservice proxy
         .route("/notes", any(handlers::proxy_note))
-        .route("/notes/*path", any(handlers::proxy_note))
+        .route("/notes/{*path}", any(handlers::proxy_note))
         // Docs microservice proxy
         .route("/docs", any(handlers::proxy_docs))
-        .route("/docs/*path", any(handlers::proxy_docs))
+        .route("/docs/{*path}", any(handlers::proxy_docs))
         // Calendar microservice proxy
         .route("/calendar", any(handlers::proxy_calendar))
-        .route("/calendar/*path", any(handlers::proxy_calendar))
+        .route("/calendar/{*path}", any(handlers::proxy_calendar))
         // Image microservice proxy
         .route("/images", any(handlers::proxy_image))
-        .route("/images/*path", any(handlers::proxy_image))
+        .route("/images/{*path}", any(handlers::proxy_image))
         // Voice microservice proxy
         .route("/voice/proxy", any(handlers::proxy_voice))
-        .route("/voice/proxy/*path", any(handlers::proxy_voice));
+        .route("/voice/proxy/{*path}", any(handlers::proxy_voice));
 
     // Compose final router with Swagger UI
     Router::new()

@@ -25,9 +25,9 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         )
         // Conversations
         .route("/chat/conversations", get(handlers::list_conversations))
-        .route("/chat/conversations/:id", get(handlers::get_conversation))
+        .route("/chat/conversations/{id}", get(handlers::get_conversation))
         .route(
-            "/chat/conversations/:id",
+            "/chat/conversations/{id}",
             delete(handlers::delete_conversation),
         );
 

@@ -51,21 +51,21 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         // Legacy session API (with ID)
         .route("/pomodoro/sessions", post(handlers::start_session))
         .route("/pomodoro/sessions", get(handlers::get_today_sessions))
-        .route("/pomodoro/sessions/:id", patch(handlers::update_session))
+        .route("/pomodoro/sessions/{id}", patch(handlers::update_session))
         .route(
-            "/pomodoro/sessions/:id/complete",
+            "/pomodoro/sessions/{id}/complete",
             post(handlers::complete_session),
         )
         .route(
-            "/pomodoro/sessions/:id/cancel",
+            "/pomodoro/sessions/{id}/cancel",
             post(handlers::cancel_session),
         )
         .route(
-            "/pomodoro/sessions/:id/pause",
+            "/pomodoro/sessions/{id}/pause",
             post(handlers::pause_session),
         )
         .route(
-            "/pomodoro/sessions/:id/resume",
+            "/pomodoro/sessions/{id}/resume",
             post(handlers::resume_session),
         )
         // Settings
