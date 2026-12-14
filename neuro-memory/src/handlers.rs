@@ -15,11 +15,17 @@ use chrono::Utc;
 use futures::stream::{self, Stream};
 use serde_json::json;
 use std::{convert::Infallible, sync::Arc, time::Duration};
-use surrealdb::sql::Datetime;
+use surrealdb::types::RecordId;
 use tracing::{error, info};
 use uuid::Uuid;
 
 use crate::{models::*, AppState};
+
+/// Record id `memory:⟨uuid⟩`, with the UUID as a string key like every memory
+/// created by this service.
+fn memory_record_id(id: Uuid) -> RecordId {
+    RecordId::new("memory", id.to_string())
+}
 
 // ============================================================================
 // Health Check
@@ -69,7 +75,7 @@ pub async fn get_memory(
     State(state): State<Arc<AppState>>,
     Path(id): Path<Uuid>,
 ) -> impl IntoResponse {
-    let sql = "SELECT * FROM type::thing('memory', $id)";
+    let sql = "SELECT * FROM type::record('memory', $id)";
 
     match state
         .db
@@ -123,7 +129,7 @@ pub async fn create_memory(
     let metadata = serde_json::to_value(&request_metadata).unwrap_or_default();
 
     let sql = r#"
-        CREATE type::thing('memory', $id) SET
+        CREATE type::record('memory', $id) SET
             content = $content,
             vector = $vector,
             memory_type = $memory_type,
@@ -143,8 +149,8 @@ pub async fn create_memory(
         .bind(("vector", vector.clone()))
         .bind(("memory_type", memory_type.clone()))
         .bind(("metadata", metadata))
-        .bind(("created_at", Datetime::from(now)))
-        .bind(("updated_at", Datetime::from(now)))
+        .bind(("created_at", now))
+        .bind(("updated_at", now))
         .bind(("importance_score", importance))
         .await
     {
@@ -197,7 +203,7 @@ pub async fn update_memory(
     }
 
     let sql = format!(
-        "UPDATE type::thing('memory', $id) SET {}",
+        "UPDATE type::record('memory', $id) SET {}",
         updates.join(", ")
     );
 
@@ -206,7 +212,7 @@ pub async fn update_memory(
         .client()
         .query(&sql)
         .bind(("id", id.to_string()))
-        .bind(("updated_at", Datetime::from(now)));
+        .bind(("updated_at", now));
 
     if let Some(content) = &request.content {
         query = query.bind(("content", content.clone()));
@@ -253,7 +259,7 @@ pub async fn delete_memory(
     Path(id): Path<Uuid>,
 ) -> impl IntoResponse {
     // First check if it exists
-    let check_sql = "SELECT * FROM type::thing('memory', $id)";
+    let check_sql = "SELECT * FROM type::record('memory', $id)";
     match state
         .db
         .client()
@@ -281,7 +287,7 @@ pub async fn delete_memory(
     }
 
     // Delete the memory
-    let sql = "DELETE type::thing('memory', $id)";
+    let sql = "DELETE type::record('memory', $id)";
     match state
         .db
         .client()
@@ -387,7 +393,7 @@ pub async fn get_memory_relations(
 ) -> impl IntoResponse {
     let sql = r#"
         SELECT * FROM related_to 
-        WHERE in = type::thing('memory', $id) OR out = type::thing('memory', $id)
+        WHERE in = type::record('memory', $id) OR out = type::record('memory', $id)
     "#;
 
     match state
@@ -420,7 +426,7 @@ pub async fn get_related_memories(
 ) -> impl IntoResponse {
     let sql = r#"
         SELECT out.* as memory FROM related_to 
-        WHERE in = type::thing('memory', $id)
+        WHERE in = type::record('memory', $id)
     "#;
 
     match state
@@ -455,25 +461,24 @@ pub async fn create_relation(
     let confidence = request.confidence.unwrap_or(1.0);
     let metadata = request.metadata.unwrap_or(json!({}));
 
-    let sql = format!(
-        r#"
-        RELATE memory:`{}`->related_to->memory:`{}` SET
+    let sql = r#"
+        RELATE $from->related_to->$to SET
             relation_type = $relation_type,
             confidence = $confidence,
             metadata = $metadata,
             created_at = $created_at
-        "#,
-        request.from_id, request.to_id
-    );
+    "#;
 
     match state
         .db
         .client()
-        .query(&sql)
+        .query(sql)
+        .bind(("from", memory_record_id(request.from_id)))
+        .bind(("to", memory_record_id(request.to_id)))
         .bind(("relation_type", request.relation_type.clone()))
         .bind(("confidence", confidence))
         .bind(("metadata", metadata.clone()))
-        .bind(("created_at", Datetime::from(now)))
+        .bind(("created_at", now))
         .await
     {
         Ok(_) => {
@@ -504,12 +509,16 @@ pub async fn delete_relation(
     State(state): State<Arc<AppState>>,
     Path((from_id, to_id)): Path<(Uuid, Uuid)>,
 ) -> impl IntoResponse {
-    let sql = format!(
-        "DELETE related_to WHERE in = memory:`{}` AND out = memory:`{}`",
-        from_id, to_id
-    );
+    let sql = "DELETE related_to WHERE in = $from AND out = $to";
 
-    match state.db.client().query(&sql).await {
+    match state
+        .db
+        .client()
+        .query(sql)
+        .bind(("from", memory_record_id(from_id)))
+        .bind(("to", memory_record_id(to_id)))
+        .await
+    {
         Ok(_) => {
             info!("Deleted relation {} -> {}", from_id, to_id);
             StatusCode::NO_CONTENT.into_response()
@@ -539,7 +548,7 @@ pub async fn get_graph_stats(State(state): State<Arc<AppState>>) -> impl IntoRes
     let mut total_relations = 0;
 
     if let Ok(mut response) = state.db.client().query(memory_sql).await {
-        #[derive(serde::Deserialize)]
+        #[derive(surrealdb::types::SurrealValue)]
         struct TypeCount {
             memory_type: String,
             count: i64,
@@ -552,7 +561,7 @@ pub async fn get_graph_stats(State(state): State<Arc<AppState>>) -> impl IntoRes
     }
 
     if let Ok(mut response) = state.db.client().query(relation_sql).await {
-        #[derive(serde::Deserialize)]
+        #[derive(surrealdb::types::SurrealValue)]
         struct Count {
             count: i64,
         }
