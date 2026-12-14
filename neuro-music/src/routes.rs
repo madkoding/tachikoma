@@ -28,43 +28,43 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         // Playlists
         .route("/playlists", get(handlers::list_playlists))
         .route("/playlists", post(handlers::create_playlist))
-        .route("/playlists/:id", get(handlers::get_playlist))
-        .route("/playlists/:id", patch(handlers::update_playlist))
-        .route("/playlists/:id", delete(handlers::delete_playlist))
+        .route("/playlists/{id}", get(handlers::get_playlist))
+        .route("/playlists/{id}", patch(handlers::update_playlist))
+        .route("/playlists/{id}", delete(handlers::delete_playlist))
         // Suggestions
         .route(
             "/playlists/suggestions/refresh",
             post(handlers::refresh_suggestions),
         )
         // Songs
-        .route("/playlists/:playlist_id/songs", post(handlers::add_song))
+        .route("/playlists/{playlist_id}/songs", post(handlers::add_song))
         .route(
-            "/playlists/:playlist_id/songs/:song_id",
+            "/playlists/{playlist_id}/songs/{song_id}",
             patch(handlers::update_song),
         )
         .route(
-            "/playlists/:playlist_id/songs/:song_id",
+            "/playlists/{playlist_id}/songs/{song_id}",
             delete(handlers::delete_song),
         )
         .route(
-            "/playlists/:playlist_id/reorder",
+            "/playlists/{playlist_id}/reorder",
             post(handlers::reorder_songs),
         )
         // Song likes
         .route(
-            "/songs/:song_id/toggle-like",
+            "/songs/{song_id}/toggle-like",
             post(handlers::toggle_song_like),
         )
         .route(
-            "/songs/:song_id/fetch-cover",
+            "/songs/{song_id}/fetch-cover",
             post(handlers::fetch_song_cover),
         )
         .route("/songs/liked", get(handlers::get_liked_songs))
         // Streaming
-        .route("/stream/:song_id", get(handlers::stream_song))
-        .route("/stream/:song_id/info", get(handlers::get_stream_info))
+        .route("/stream/{song_id}", get(handlers::stream_song))
+        .route("/stream/{song_id}/info", get(handlers::get_stream_info))
         // Download for client-side caching
-        .route("/download/:song_id", get(handlers::download_song))
+        .route("/download/{song_id}", get(handlers::download_song))
         // YouTube search & metadata
         .route("/youtube/search", get(handlers::search_youtube))
         .route(

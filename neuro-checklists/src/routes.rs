@@ -24,21 +24,21 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/checklists", get(handlers::list_checklists))
         .route("/checklists", post(handlers::create_checklist))
         .route("/checklists/import", post(handlers::import_from_markdown))
-        .route("/checklists/:id", get(handlers::get_checklist))
-        .route("/checklists/:id", patch(handlers::update_checklist))
-        .route("/checklists/:id", delete(handlers::delete_checklist))
+        .route("/checklists/{id}", get(handlers::get_checklist))
+        .route("/checklists/{id}", patch(handlers::update_checklist))
+        .route("/checklists/{id}", delete(handlers::delete_checklist))
         // Checklist Items
-        .route("/checklists/:id/items", post(handlers::add_item))
+        .route("/checklists/{id}/items", post(handlers::add_item))
         .route(
-            "/checklists/:checklist_id/items/:item_id",
+            "/checklists/{checklist_id}/items/{item_id}",
             patch(handlers::update_item),
         )
         .route(
-            "/checklists/:checklist_id/items/:item_id",
+            "/checklists/{checklist_id}/items/{item_id}",
             delete(handlers::delete_item),
         )
         .route(
-            "/checklists/:checklist_id/items/:item_id/toggle",
+            "/checklists/{checklist_id}/items/{item_id}/toggle",
             post(handlers::toggle_item),
         );
 

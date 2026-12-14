@@ -19,18 +19,21 @@ pub fn create_router(state: Arc<AppState>) -> Router {
         .route("/memories", get(handlers::list_memories))
         .route("/memories", post(handlers::create_memory))
         .route("/memories/search", post(handlers::search_memories))
-        .route("/memories/:id", get(handlers::get_memory))
-        .route("/memories/:id", patch(handlers::update_memory))
-        .route("/memories/:id", delete(handlers::delete_memory))
+        .route("/memories/{id}", get(handlers::get_memory))
+        .route("/memories/{id}", patch(handlers::update_memory))
+        .route("/memories/{id}", delete(handlers::delete_memory))
         // Relations
         .route(
-            "/memories/:id/relations",
+            "/memories/{id}/relations",
             get(handlers::get_memory_relations),
         )
-        .route("/memories/:id/related", get(handlers::get_related_memories))
+        .route(
+            "/memories/{id}/related",
+            get(handlers::get_related_memories),
+        )
         .route("/memories/relations", post(handlers::create_relation))
         .route(
-            "/memories/:from_id/relations/:to_id",
+            "/memories/{from_id}/relations/{to_id}",
             delete(handlers::delete_relation),
         )
         // Graph Admin

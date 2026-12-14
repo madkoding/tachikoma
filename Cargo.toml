@@ -24,7 +24,7 @@ doc_lazy_continuation = "allow"
 empty_line_after_doc_comments = "allow"
 
 [workspace.dependencies]
-axum = { version = "0.7", features = ["macros", "json"] }
+axum = { version = "0.8", features = ["macros", "json"] }
 tokio = { version = "1.40", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
@@ -39,7 +39,7 @@ anyhow = "1.0"
 dotenvy = "0.15"
 mockall = "0.15"
 wiremock = "0.6"
-axum-test = "17"
+axum-test = "21"
 tokio-test = "0.4"
 
 [profile.release]
