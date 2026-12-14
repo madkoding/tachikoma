@@ -243,7 +243,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
                 />
               </div>
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-t from-cyan-500/10 via-purple-500/5 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-cyan-500/10 via-purple-500/5 to-transparent" />
             )}
           </div>
         )}
@@ -256,7 +256,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
           className="h-2 bg-gray-800/80 relative cursor-pointer active:h-3 transition-all z-10 rounded-[5px] overflow-hidden mx-1"
         >
           <div 
-            className="h-full bg-gradient-to-r from-cyber-cyan to-cyber-purple transition-all duration-200 rounded-[5px]"
+            className="h-full bg-linear-to-r from-cyber-cyan to-cyber-purple transition-all duration-200 rounded-[5px]"
             style={{ width: `${progress}%` }}
           />
           {/* Knob indicator */}
@@ -270,7 +270,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
           {/* Album art */}
           <button 
             type="button"
-            className="w-12 h-12 bg-gray-800 overflow-hidden flex-shrink-0 cursor-pointer relative rounded"
+            className="w-12 h-12 bg-gray-800 overflow-hidden shrink-0 cursor-pointer relative rounded"
             onClick={() => navigate('/music')}
             aria-label="Ir al reproductor de música"
           >
@@ -281,7 +281,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyber-cyan/20 to-cyber-purple/20">
+              <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-cyber-cyan/20 to-cyber-purple/20">
                 <Music className="w-5 h-5 text-gray-600" />
               </div>
             )}
@@ -387,7 +387,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
                 />
               </div>
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-t from-cyan-500/10 via-purple-500/5 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-cyan-500/10 via-purple-500/5 to-transparent" />
             )}
           </div>
         )}
@@ -395,7 +395,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
         {/* Progress bar at top */}
         <div className="h-1 bg-gray-800 relative z-10 rounded-[5px] overflow-hidden mx-1">
           <div 
-            className="h-full bg-gradient-to-r from-cyber-cyan to-cyber-purple transition-all duration-200 rounded-[5px]"
+            className="h-full bg-linear-to-r from-cyber-cyan to-cyber-purple transition-all duration-200 rounded-[5px]"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -414,7 +414,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
             {/* Album art */}
             <button 
               type="button"
-              className="w-10 h-10 bg-gray-800 overflow-hidden flex-shrink-0 cursor-pointer hover:ring-2 hover:ring-cyber-cyan/50 transition-all relative"
+              className="w-10 h-10 bg-gray-800 overflow-hidden shrink-0 cursor-pointer hover:ring-2 hover:ring-cyber-cyan/50 transition-all relative"
               onClick={() => navigate('/music')}
               aria-label="Ir al reproductor de música"
             >
@@ -425,7 +425,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = () => {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyber-cyan/20 to-cyber-purple/20">
+                <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-cyber-cyan/20 to-cyber-purple/20">
                   <Music className="w-4 h-4 text-gray-600" />
                 </div>
               )}

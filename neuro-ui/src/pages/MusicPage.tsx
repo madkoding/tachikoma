@@ -70,7 +70,7 @@ export default function MusicPage() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 overflow-hidden">
+    <div className="h-full flex flex-col bg-linear-to-br from-gray-950 via-gray-900 to-gray-950 overflow-hidden">
       {/* Cyberpunk grid background */}
       <div 
         className="fixed inset-0 pointer-events-none opacity-5"
@@ -84,8 +84,8 @@ export default function MusicPage() {
       />
       
       {/* Gradient overlays */}
-      <div className="fixed top-0 left-0 w-1/3 h-1/3 bg-gradient-to-br from-cyan-500/10 to-transparent pointer-events-none" />
-      <div className="fixed bottom-0 right-0 w-1/3 h-1/3 bg-gradient-to-tl from-purple-500/10 to-transparent pointer-events-none" />
+      <div className="fixed top-0 left-0 w-1/3 h-1/3 bg-linear-to-br from-cyan-500/10 to-transparent pointer-events-none" />
+      <div className="fixed bottom-0 right-0 w-1/3 h-1/3 bg-linear-to-tl from-purple-500/10 to-transparent pointer-events-none" />
 
       {/* Main content */}
       <div className="flex-1 flex overflow-hidden relative">
@@ -103,19 +103,19 @@ export default function MusicPage() {
           {selectedPlaylistId && currentPlaylistDetail ? (
             <>
               {/* Playlist header */}
-              <header className="p-3 sm:p-4 lg:p-6 border-b border-cyan-500/20 bg-gradient-to-r from-gray-900/80 to-gray-900/50 backdrop-blur">
+              <header className="p-3 sm:p-4 lg:p-6 border-b border-cyan-500/20 bg-linear-to-r from-gray-900/80 to-gray-900/50 backdrop-blur-sm">
                 <div className="flex items-start gap-3 sm:gap-4 lg:gap-6">
                   {/* Back button for mobile */}
                   <button
                     onClick={() => setSelectedPlaylistId(null)}
-                    className="md:hidden p-2 text-cyan-400 hover:bg-cyan-500/20 rounded-lg flex-shrink-0"
+                    className="md:hidden p-2 text-cyan-400 hover:bg-cyan-500/20 rounded-lg shrink-0"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                     </svg>
                   </button>
                   {/* Cover */}
-                  <div className="w-16 h-16 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-xl bg-gray-800 overflow-hidden shadow-2xl relative flex-shrink-0">
+                  <div className="w-16 h-16 sm:w-24 sm:h-24 lg:w-32 lg:h-32 rounded-xl bg-gray-800 overflow-hidden shadow-2xl relative shrink-0">
                     {currentPlaylistDetail.cover_url ? (
                       <img
                         src={currentPlaylistDetail.cover_url}
@@ -123,13 +123,13 @@ export default function MusicPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-500/20 to-purple-500/20">
+                      <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-cyan-500/20 to-purple-500/20">
                         <Music className="w-6 h-6 sm:w-8 sm:h-8 lg:w-12 lg:h-12 text-gray-600" />
                       </div>
                     )}
                     
                     {/* Glow effect */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-cyan-500/20 to-transparent" />
+                    <div className="absolute inset-0 bg-linear-to-t from-cyan-500/20 to-transparent" />
                   </div>
 
                   {/* Info */}
@@ -225,7 +225,7 @@ export default function MusicPage() {
             <div className="flex-1 flex flex-col items-center justify-center text-gray-500 p-4">
               <div className="relative">
                 <Music className="w-16 h-16 sm:w-24 sm:h-24 opacity-20" />
-                <div className="absolute inset-0 bg-gradient-to-t from-cyan-500/10 to-transparent rounded-full blur-xl" />
+                <div className="absolute inset-0 bg-linear-to-t from-cyan-500/10 to-transparent rounded-full blur-xl" />
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-white mt-4 sm:mt-6 mb-2 font-cyber text-center">
                 <TypewriterText text="Selecciona una playlist" speed={30} />
@@ -264,7 +264,7 @@ export default function MusicPage() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-500/20 to-purple-500/20">
+                  <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-cyan-500/20 to-purple-500/20">
                     <Music className="w-16 h-16 text-gray-600" />
                   </div>
                 )}

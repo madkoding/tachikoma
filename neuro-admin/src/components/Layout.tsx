@@ -23,7 +23,7 @@ export default function Layout() {
       {/* Sidebar - always compact with icons only */}
       <aside className="relative z-50 h-full w-16 bg-cyber-surface border-r border-cyber-cyan/20 shrink-0">
         {/* Glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-b from-cyber-cyan/5 to-transparent pointer-events-none"></div>
+        <div className="absolute inset-0 bg-linear-to-b from-cyber-cyan/5 to-transparent pointer-events-none"></div>
         
         <div className="p-2 relative">
           <div className="flex items-center justify-center">

@@ -105,7 +105,7 @@ export const PlaylistList: React.FC<PlaylistListProps> = ({
             >
               {/* Cover */}
               <div className="flex gap-3">
-                <div className="w-14 h-14 bg-gray-700 flex-shrink-0 overflow-hidden relative">
+                <div className="w-14 h-14 bg-gray-700 shrink-0 overflow-hidden relative">
                   {playlist.cover_url ? (
                     <img
                       src={playlist.cover_url}
@@ -113,19 +113,19 @@ export const PlaylistList: React.FC<PlaylistListProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : pollingPlaylistId === playlist.id ? (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-500/20 to-purple-500/20">
+                    <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-cyan-500/20 to-purple-500/20">
                       <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
                     </div>
                   ) : playlist.is_favorites ? (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-red-500/20 to-pink-500/20">
+                    <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-red-500/20 to-pink-500/20">
                       <Heart className="w-6 h-6 text-red-400" fill="currentColor" />
                     </div>
                   ) : playlist.is_suggestions ? (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500/20 to-cyan-500/20">
+                    <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-purple-500/20 to-cyan-500/20">
                       <Sparkles className="w-6 h-6 text-purple-400" />
                     </div>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-500/20 to-purple-500/20">
+                    <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-cyan-500/20 to-purple-500/20">
                       <Music className="w-6 h-6 text-gray-500" />
                     </div>
                   )}

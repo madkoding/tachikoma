@@ -46,7 +46,7 @@ export default function MemoryModal({ node, onClose, onSave, onDelete, isLoading
       {/* Backdrop - click outside to close */}
       <button
         type="button"
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm cursor-default border-0"
+        className="absolute inset-0 bg-black/80 backdrop-blur-xs cursor-default border-0"
         onClick={onClose}
         aria-label="Close modal"
       />

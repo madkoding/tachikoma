@@ -293,7 +293,7 @@ export default function ChatPage() {
         <header className="h-14 border-b border-cyber-cyan/20 flex items-center px-2 sm:px-4 gap-2 sm:gap-4 bg-cyber-surface">
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-            className="p-2 hover:bg-cyber-cyan/10 rounded text-cyber-cyan flex-shrink-0"
+            className="p-2 hover:bg-cyber-cyan/10 rounded text-cyber-cyan shrink-0"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -302,7 +302,7 @@ export default function ChatPage() {
           <h1 className="font-semibold truncate text-cyber-cyan font-mono text-xs sm:text-sm flex-1 min-w-0">
             {currentConversation?.title || t('header.defaultTitle')}
           </h1>
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Voice Controls */}
             {voiceState.isAvailable && (
               <div className="flex items-center gap-2">
@@ -384,7 +384,7 @@ export default function ChatPage() {
 
         {/* Input - sticky at bottom */}
         <div className={clsx(
-          "p-2 sm:p-4 border-t border-cyber-cyan/20 bg-cyber-surface flex-shrink-0",
+          "p-2 sm:p-4 border-t border-cyber-cyan/20 bg-cyber-surface shrink-0",
           currentSong && "mb-20 sm:mb-0"
         )}>
           <ChatInput onSend={handleSendMessage} disabled={isLoading} />

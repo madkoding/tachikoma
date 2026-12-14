@@ -118,7 +118,7 @@ function ColumnComponent({
 
   return (
     <div
-      className={`flex-shrink-0 w-64 sm:w-72 bg-cyber-surface rounded-xl p-3 flex flex-col max-h-full border border-cyber-cyan/20 ${isDragOver ? 'ring-2 ring-cyber-cyan bg-cyber-cyan/5' : ''}`}
+      className={`shrink-0 w-64 sm:w-72 bg-cyber-surface rounded-xl p-3 flex flex-col max-h-full border border-cyber-cyan/20 ${isDragOver ? 'ring-2 ring-cyber-cyan bg-cyber-cyan/5' : ''}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -182,7 +182,7 @@ function CardModal({ isOpen, card, columnId, onClose, onSave }: {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-cyber-surface border border-cyber-cyan/30 rounded-xl w-full max-w-md shadow-2xl shadow-cyber-cyan/10">
         <div className="p-4 border-b border-cyber-cyan/20 flex items-center justify-between">
           <h3 className="text-lg font-cyber font-semibold text-cyber-cyan">{card ? t('kanban.editCard', 'Edit Card') : t('kanban.newCard', 'New Card')}</h3>
@@ -191,11 +191,11 @@ function CardModal({ isOpen, card, columnId, onClose, onSave }: {
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('kanban.cardTitle', 'Title')}</label>
-            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('kanban.cardTitlePlaceholder', 'Enter card title...')} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" autoFocus />
+            <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('kanban.cardTitlePlaceholder', 'Enter card title...')} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" autoFocus />
           </div>
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('kanban.cardDescription', 'Description')}</label>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('kanban.cardDescriptionPlaceholder', 'Add a description...')} rows={3} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-none" />
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t('kanban.cardDescriptionPlaceholder', 'Add a description...')} rows={3} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-hidden" />
           </div>
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-2">{t('kanban.cardColor', 'Color')}</label>
@@ -207,7 +207,7 @@ function CardModal({ isOpen, card, columnId, onClose, onSave }: {
           </div>
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('kanban.cardLabels', 'Labels (comma-separated)')}</label>
-            <input type="text" value={labelsText} onChange={(e) => setLabelsText(e.target.value)} placeholder="bug, feature, urgent" className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" />
+            <input type="text" value={labelsText} onChange={(e) => setLabelsText(e.target.value)} placeholder="bug, feature, urgent" className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" />
           </div>
           <div className="flex gap-2 pt-2">
             <button type="button" onClick={onClose} className="flex-1 px-4 py-2 text-cyber-cyan/70 hover:text-cyber-cyan hover:bg-cyber-cyan/10 rounded-lg transition-colors font-mono text-sm">{t('common.cancel', 'Cancel')}</button>
@@ -249,7 +249,7 @@ function ColumnModal({ isOpen, column, onClose, onSave }: {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-cyber-surface border border-cyber-cyan/30 rounded-xl w-full max-w-md shadow-2xl shadow-cyber-cyan/10">
         <div className="p-4 border-b border-cyber-cyan/20 flex items-center justify-between">
           <h3 className="text-lg font-cyber font-semibold text-cyber-cyan">{column ? t('kanban.editColumn', 'Edit Column') : t('kanban.newColumn', 'New Column')}</h3>
@@ -258,7 +258,7 @@ function ColumnModal({ isOpen, column, onClose, onSave }: {
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('kanban.columnName', 'Name')}</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('kanban.columnNamePlaceholder', 'Enter column name...')} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" autoFocus />
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('kanban.columnNamePlaceholder', 'Enter column name...')} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" autoFocus />
           </div>
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-2">{t('kanban.columnColor', 'Color')}</label>
@@ -270,7 +270,7 @@ function ColumnModal({ isOpen, column, onClose, onSave }: {
           </div>
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('kanban.wipLimit', 'WIP Limit (optional)')}</label>
-            <input type="number" min={1} max={99} value={wipLimit} onChange={(e) => setWipLimit(e.target.value ? parseInt(e.target.value) : '')} placeholder="5" className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" />
+            <input type="number" min={1} max={99} value={wipLimit} onChange={(e) => setWipLimit(e.target.value ? parseInt(e.target.value) : '')} placeholder="5" className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" />
             <p className="text-xs text-cyber-cyan/40 mt-1 font-mono">{t('kanban.wipLimitHelp', 'Maximum number of cards allowed in this column')}</p>
           </div>
           <div className="flex gap-2 pt-2">
@@ -361,7 +361,7 @@ export default function KanbanPage() {
     <div className="h-full flex flex-col bg-cyber-bg overflow-hidden">
       <div className="fixed inset-0 pointer-events-none opacity-5" style={{ backgroundImage: 'linear-gradient(to right, cyan 1px, transparent 1px), linear-gradient(to bottom, cyan 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
-      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur relative z-10">
+      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur-sm relative z-10">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 sm:gap-4">
             <button onClick={() => setShowSidebar(!showSidebar)} className="sm:hidden p-2 text-cyber-cyan/70 hover:text-cyber-cyan hover:bg-cyber-cyan/10 rounded-lg">
@@ -394,7 +394,7 @@ export default function KanbanPage() {
             {currentBoard.columns.sort((a, b) => a.order - b.order).map((column) => (
               <ColumnComponent key={column.id} column={column} onAddCard={handleAddCard} onEditCard={handleEditCard} onDeleteCard={handleDeleteCard} onEditColumn={handleEditColumn} onDeleteColumn={handleDeleteColumn} />
             ))}
-            <button onClick={handleAddColumn} className="flex-shrink-0 w-64 sm:w-72 h-32 border-2 border-dashed border-cyber-cyan/30 rounded-xl flex items-center justify-center text-cyber-cyan/50 hover:text-cyber-cyan hover:border-cyber-cyan/50 transition-colors font-mono">+ {t('kanban.addColumn', 'Add Column')}</button>
+            <button onClick={handleAddColumn} className="shrink-0 w-64 sm:w-72 h-32 border-2 border-dashed border-cyber-cyan/30 rounded-xl flex items-center justify-center text-cyber-cyan/50 hover:text-cyber-cyan hover:border-cyber-cyan/50 transition-colors font-mono">+ {t('kanban.addColumn', 'Add Column')}</button>
           </div>
         )}
       </div>

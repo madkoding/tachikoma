@@ -43,7 +43,7 @@ function DocModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-cyber-surface border border-cyber-cyan/30 rounded-xl w-full max-w-3xl shadow-2xl shadow-cyber-cyan/10 max-h-[90vh] overflow-auto">
         <div className="p-4 border-b border-cyber-cyan/20 flex items-center justify-between sticky top-0 bg-cyber-surface">
           <h2 className="text-lg font-cyber font-semibold text-cyber-cyan">
@@ -56,11 +56,11 @@ function DocModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('docs.docTitle', 'Title')} *</label>
-              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" placeholder={t('docs.docTitlePlaceholder', 'Enter document title...')} autoFocus />
+              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" placeholder={t('docs.docTitlePlaceholder', 'Enter document title...')} autoFocus />
             </div>
             <div>
               <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('notes.folders', 'Folder')}</label>
-              <select value={folderId} onChange={(e) => setFolderId(e.target.value)} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan font-mono text-sm focus:border-cyber-cyan focus:outline-none">
+              <select value={folderId} onChange={(e) => setFolderId(e.target.value)} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan font-mono text-sm focus:border-cyber-cyan focus:outline-hidden">
                 <option value="">{t('docs.allDocs', 'All Documents')}</option>
                 {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
               </select>
@@ -80,7 +80,7 @@ function DocModal({
 
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('docs.docContent', 'Content')}</label>
-            <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={12} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-none" placeholder="Write your document content..." />
+            <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={12} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-hidden" placeholder="Write your document content..." />
           </div>
 
           <div className="flex flex-col sm:flex-row justify-between gap-2 pt-2">
@@ -246,7 +246,7 @@ export default function DocsPage() {
     <div className="h-full flex flex-col bg-cyber-bg overflow-hidden">
       <div className="fixed inset-0 pointer-events-none opacity-5" style={{ backgroundImage: 'linear-gradient(to right, cyan 1px, transparent 1px), linear-gradient(to bottom, cyan 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
-      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur relative z-10">
+      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur-sm relative z-10">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-4">
             <button onClick={() => setShowSidebar(!showSidebar)} className="md:hidden p-2 text-cyber-cyan/70 hover:text-cyber-cyan hover:bg-cyber-cyan/10 rounded-lg">
@@ -256,14 +256,14 @@ export default function DocsPage() {
           </div>
           <div className="flex items-center gap-2">
             <div className="relative hidden sm:block">
-              <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('docs.searchPlaceholder', 'Search documents...')} className="w-40 lg:w-60 px-3 py-1.5 pl-8 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" />
+              <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('docs.searchPlaceholder', 'Search documents...')} className="w-40 lg:w-60 px-3 py-1.5 pl-8 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" />
               <svg className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-cyber-cyan/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
             </div>
             <button onClick={handleNewDoc} className="cyber-button text-sm">+ <span className="hidden sm:inline">{t('docs.newDoc', 'New Document')}</span></button>
           </div>
         </div>
         <div className="mt-3 sm:hidden">
-          <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('docs.searchPlaceholder', 'Search documents...')} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" />
+          <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('docs.searchPlaceholder', 'Search documents...')} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" />
         </div>
       </header>
 

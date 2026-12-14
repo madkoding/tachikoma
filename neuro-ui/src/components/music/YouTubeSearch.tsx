@@ -137,7 +137,7 @@ export const YouTubeSearch: React.FC<YouTubeSearchProps> = ({ playlistId, onSong
                 className="flex items-center gap-3 p-3 bg-gray-800/50 hover:bg-gray-800 transition-all group"
               >
                 {/* Thumbnail */}
-                <div className="w-20 h-12 bg-gray-700 overflow-hidden flex-shrink-0 relative">
+                <div className="w-20 h-12 bg-gray-700 overflow-hidden shrink-0 relative">
                   <img
                     src={result.thumbnail}
                     alt={result.title}

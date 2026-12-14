@@ -222,7 +222,7 @@ export const SongList: React.FC<SongListProps> = ({ playlist, onEditSong }) => {
             >
             {/* New song indicator */}
             {isNew && (
-              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-cyan-400 via-purple-500 to-pink-500 animate-pulse" />
+              <div className="absolute left-0 top-0 bottom-0 w-1 bg-linear-to-b from-cyan-400 via-purple-500 to-pink-500 animate-pulse" />
             )}
             
             {/* Drag handle & Number - hidden on mobile */}
@@ -250,7 +250,7 @@ export const SongList: React.FC<SongListProps> = ({ playlist, onEditSong }) => {
             </div>
 
             {/* Cover */}
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-800 overflow-hidden flex-shrink-0 relative">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-800 overflow-hidden shrink-0 relative">
               {song.cover_url || song.thumbnail_url ? (
                 <img
                   src={song.cover_url || song.thumbnail_url}
@@ -285,7 +285,7 @@ export const SongList: React.FC<SongListProps> = ({ playlist, onEditSong }) => {
 
             {/* Play count - hidden on mobile, positioned before duration */}
             {song.play_count > 0 && (
-              <div className="hidden sm:block flex-shrink-0">
+              <div className="hidden sm:block shrink-0">
                 <AnimatedLedDigits 
                   value={`${song.play_count}×`} 
                   variant="cyan"
@@ -294,7 +294,7 @@ export const SongList: React.FC<SongListProps> = ({ playlist, onEditSong }) => {
             )}
 
             {/* Duration */}
-            <div className="flex items-center gap-1 text-xs flex-shrink-0">
+            <div className="flex items-center gap-1 text-xs shrink-0">
               <Clock className="w-3 h-3 hidden sm:block" />
               <AnimatedLedDigits value={formatDuration(song.duration)} variant="time" />
             </div>
@@ -319,7 +319,7 @@ export const SongList: React.FC<SongListProps> = ({ playlist, onEditSong }) => {
                 }
               }}
               disabled={likingIds.has(song.id)}
-              className={`p-1 transition-all flex-shrink-0 ${
+              className={`p-1 transition-all shrink-0 ${
                 likingIds.has(song.id)
                   ? 'text-gray-400 cursor-wait'
                   : song.is_liked

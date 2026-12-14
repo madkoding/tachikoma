@@ -29,7 +29,7 @@ function TimerCircle({ remainingSeconds, totalSeconds, sessionType, isRunning }:
   const colors = getColor();
 
   return (
-    <div className="relative w-56 h-56 sm:w-64 sm:h-64 lg:w-80 lg:h-80 flex items-center justify-center flex-shrink-0">
+    <div className="relative w-56 h-56 sm:w-64 sm:h-64 lg:w-80 lg:h-80 flex items-center justify-center shrink-0">
       {/* Outer glow ring */}
       <div 
         className="absolute inset-0 rounded-full opacity-20 animate-pulse"
@@ -131,7 +131,7 @@ function CyberButton({
     <button
       onClick={onClick}
       disabled={disabled || loading}
-      className={`relative overflow-hidden ${sizes[size]} bg-gradient-to-r ${v.bg} ${v.hover} ${v.text} font-cyber font-semibold rounded-lg border ${v.border} shadow-lg ${v.shadow} transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 group`}
+      className={`relative overflow-hidden ${sizes[size]} bg-linear-to-r ${v.bg} ${v.hover} ${v.text} font-cyber font-semibold rounded-lg border ${v.border} shadow-lg ${v.shadow} transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 group`}
     >
       <span className="relative flex items-center justify-center gap-2">
         {loading ? <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" /> : icon ? <span>{icon}</span> : null}
@@ -275,7 +275,7 @@ function StatsCard() {
   ];
 
   return (
-    <div className="bg-cyber-surface/80 backdrop-blur-sm border border-cyber-cyan/20 rounded-xl p-4">
+    <div className="bg-cyber-surface/80 backdrop-blur-xs border border-cyber-cyan/20 rounded-xl p-4">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-cyber font-semibold text-cyber-cyan flex items-center gap-2">
           <span>📊</span> {t('pomodoro.todayStats', "TODAY'S STATS")}
@@ -369,7 +369,7 @@ function SettingsPanel() {
                   onClick={() => setLocalSettings({ ...localSettings, [toggle.key]: !(localSettings as any)[toggle.key] })} 
                   className={`w-12 h-6 rounded-full transition-all ${(localSettings as any)[toggle.key] ? 'bg-cyber-cyan' : 'bg-cyber-cyan/20'}`}
                 >
-                  <div className={`w-5 h-5 bg-cyber-bg rounded-full shadow transition-transform ${(localSettings as any)[toggle.key] ? 'translate-x-6' : 'translate-x-0.5'}`} />
+                  <div className={`w-5 h-5 bg-cyber-bg rounded-full shadow-sm transition-transform ${(localSettings as any)[toggle.key] ? 'translate-x-6' : 'translate-x-0.5'}`} />
                 </button>
               </div>
             ))}
@@ -421,7 +421,7 @@ export default function PomodoroPage() {
       {/* Background effects */}
       <div className="fixed inset-0 pointer-events-none opacity-5" style={{ backgroundImage: 'linear-gradient(to right, cyan 1px, transparent 1px), linear-gradient(to bottom, cyan 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
-      <header className="flex-shrink-0 p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur relative z-10">
+      <header className="shrink-0 p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur-sm relative z-10">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-2xl">🍅</span>
@@ -471,7 +471,7 @@ export default function PomodoroPage() {
       </div>
 
       {/* Stats - always visible at bottom */}
-      <div className="flex-shrink-0 p-3 sm:p-4 relative z-10">
+      <div className="shrink-0 p-3 sm:p-4 relative z-10">
         <StatsCard />
       </div>
     </div>

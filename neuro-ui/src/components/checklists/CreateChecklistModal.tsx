@@ -63,7 +63,7 @@ export default function CreateChecklistModal({ isOpen, onClose }: CreateChecklis
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t('checklists.titlePlaceholder')}
-              className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-none focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30"
+              className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-hidden focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30"
               autoFocus
             />
           </div>
@@ -77,7 +77,7 @@ export default function CreateChecklistModal({ isOpen, onClose }: CreateChecklis
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t('checklists.descriptionPlaceholder')}
-              className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-none focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30 resize-none"
+              className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-hidden focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30 resize-none"
               rows={3}
             />
           </div>

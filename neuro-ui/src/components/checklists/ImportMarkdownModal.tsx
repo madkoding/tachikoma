@@ -142,7 +142,7 @@ export default function ImportMarkdownModal({ isOpen, onClose }: ImportMarkdownM
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
                 placeholder={t('checklists.import.customTitlePlaceholder')}
-                className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-none focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30"
+                className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-hidden focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30"
               />
             </div>
           )}
@@ -171,7 +171,7 @@ export default function ImportMarkdownModal({ isOpen, onClose }: ImportMarkdownM
 ## 🔵 Phase 2: Development
 - [ ] Implement core features
 - [ ] Write unit tests`}
-              className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-none focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30 font-mono text-sm resize-none"
+              className="w-full bg-cyber-bg/50 text-cyber-cyan px-4 py-2 rounded-lg border border-cyber-cyan/20 focus:outline-hidden focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30 font-mono text-sm resize-none"
               rows={12}
             />
           </div>

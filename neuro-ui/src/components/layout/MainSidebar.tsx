@@ -39,7 +39,7 @@ export default function MainSidebar() {
         showMiniPlayerPadding && "pb-16 sm:pb-0"
       )}>
         {/* Glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-b from-cyber-cyan/5 to-transparent pointer-events-none"></div>
+        <div className="absolute inset-0 bg-linear-to-b from-cyber-cyan/5 to-transparent pointer-events-none"></div>
 
         {/* Logo - clickable to open settings */}
         <div className="p-1 sm:p-2 relative">
