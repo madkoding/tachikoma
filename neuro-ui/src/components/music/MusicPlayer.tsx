@@ -92,18 +92,18 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
             </div>
           ) : (
             // Simple gradient fallback when blur is disabled
-            <div className="absolute inset-0 bg-gradient-to-t from-cyan-500/10 via-purple-500/5 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-cyan-500/10 via-purple-500/5 to-transparent" />
           )}
         </div>
       )}
       
       {/* Audio element is now in AudioPlayer component (global) */}
 
-      <div className="max-w-screen-xl mx-auto flex items-center gap-2 sm:gap-4 relative z-30">
+      <div className="max-w-(--breakpoint-xl) mx-auto flex items-center gap-2 sm:gap-4 relative z-30">
         {/* Song Info */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           {/* Cover Art */}
-          <div className="relative w-10 h-10 sm:w-14 sm:h-14 overflow-hidden bg-gray-800 flex-shrink-0">
+          <div className="relative w-10 h-10 sm:w-14 sm:h-14 overflow-hidden bg-gray-800 shrink-0">
             {player.currentSong.cover_url || player.currentSong.thumbnail_url ? (
               <img
                 src={player.currentSong.cover_url || player.currentSong.thumbnail_url}
@@ -118,7 +118,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
             
             {/* Animated glow */}
             {player.isPlaying && (
-              <div className="absolute inset-0 bg-gradient-to-t from-cyan-500/20 to-transparent animate-pulse" />
+              <div className="absolute inset-0 bg-linear-to-t from-cyan-500/20 to-transparent animate-pulse" />
             )}
           </div>
 
@@ -136,7 +136,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
         </div>
 
         {/* Center Controls with Like and EQ buttons */}
-        <div className="flex flex-col items-center gap-1 sm:gap-2 flex-shrink-0">
+        <div className="flex flex-col items-center gap-1 sm:gap-2 shrink-0">
           {/* Playback Controls */}
           <div className="flex items-center gap-0.5 sm:gap-2">
             {/* Like Button */}
@@ -154,7 +154,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
                 }
               }}
               disabled={isLiking || !player.currentSong}
-              className={`p-1.5 sm:p-2 transition-all flex-shrink-0 hover:bg-gray-800 ${
+              className={`p-1.5 sm:p-2 transition-all shrink-0 hover:bg-gray-800 ${
                 isLiking
                   ? 'text-gray-400 cursor-wait'
                   : player.currentSong?.is_liked
@@ -267,7 +267,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                   />
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-500 to-purple-500 rounded-[5px] pointer-events-none"
+                    className="h-full bg-linear-to-r from-cyan-500 to-purple-500 rounded-[5px] pointer-events-none"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -301,7 +301,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
                   />
                   {/* Progress fill */}
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-500 to-purple-500 relative rounded-[5px] pointer-events-none"
+                    className="h-full bg-linear-to-r from-cyan-500 to-purple-500 relative rounded-[5px] pointer-events-none"
                     style={{ width: `${progress}%` }}
                   >
                     {/* Knob */}
@@ -310,7 +310,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
                   
                   {/* Glow effect */}
                   <div
-                    className="absolute h-full bg-cyan-500/30 blur-sm rounded-[5px] pointer-events-none"
+                    className="absolute h-full bg-cyan-500/30 blur-xs rounded-[5px] pointer-events-none"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -350,7 +350,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ compact = false }) => 
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
             />
             <div
-              className="h-full bg-gradient-to-r from-gray-400 to-white rounded-[5px] pointer-events-none"
+              className="h-full bg-linear-to-r from-gray-400 to-white rounded-[5px] pointer-events-none"
               style={{ width: `${(player.isMuted ? 0 : player.volume) * 100}%` }}
             />
           </div>

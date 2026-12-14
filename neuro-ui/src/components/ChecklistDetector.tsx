@@ -262,7 +262,7 @@ function ChecklistDetector({ content, isStreaming }: ChecklistDetectorProps) {
                       type="text"
                       defaultValue={checklist.title}
                       autoFocus
-                      className="flex-1 bg-cyber-bg/50 text-cyber-cyan text-sm px-2 py-0.5 rounded border border-cyber-cyan/30 focus:outline-none focus:border-cyber-cyan"
+                      className="flex-1 bg-cyber-bg/50 text-cyber-cyan text-sm px-2 py-0.5 rounded border border-cyber-cyan/30 focus:outline-hidden focus:border-cyber-cyan"
                       onBlur={(e) => updateTitle(originalChecklist.id, e.target.value)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
@@ -370,7 +370,7 @@ function ChecklistDetector({ content, isStreaming }: ChecklistDetectorProps) {
                         type="text"
                         defaultValue={item.content}
                         autoFocus
-                        className="flex-1 bg-cyber-bg/50 text-cyber-cyan text-sm px-2 py-0.5 rounded border border-cyber-cyan/30 focus:outline-none focus:border-cyber-cyan"
+                        className="flex-1 bg-cyber-bg/50 text-cyber-cyan text-sm px-2 py-0.5 rounded border border-cyber-cyan/30 focus:outline-hidden focus:border-cyber-cyan"
                         onBlur={(e) => updateItemContent(originalChecklist.id, item.id, e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
@@ -398,7 +398,7 @@ function ChecklistDetector({ content, isStreaming }: ChecklistDetectorProps) {
                     {!isSaved && (
                       <button
                         onClick={() => deleteItem(originalChecklist.id, item.id)}
-                        className="p-1 text-red-400/0 group-hover:text-red-400/50 hover:!text-red-400 rounded transition-all"
+                        className="p-1 text-red-400/0 group-hover:text-red-400/50 hover:text-red-400! rounded transition-all"
                       >
                         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

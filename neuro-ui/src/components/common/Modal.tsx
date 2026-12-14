@@ -34,20 +34,20 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   const modalContent = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/80 backdrop-blur-xs"
         onClick={onClose}
       />
       
       {/* Modal */}
       <div className={`relative bg-gray-900 border border-cyan-500/30 rounded-xl shadow-2xl w-full ${maxWidthClasses[maxWidth]} overflow-hidden max-h-[90vh] flex flex-col`}>
         {/* Glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-purple-500/5 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-br from-cyan-500/5 to-purple-500/5 pointer-events-none" />
         
         {/* Header */}
-        <div className="relative flex items-center justify-between p-4 border-b border-gray-800 flex-shrink-0">
+        <div className="relative flex items-center justify-between p-4 border-b border-gray-800 shrink-0">
           <div className="flex items-center gap-3">
             {icon && (
               <div className="p-2 bg-cyan-500/20">

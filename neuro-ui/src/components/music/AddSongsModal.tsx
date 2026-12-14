@@ -211,7 +211,7 @@ export const AddSongsModal: React.FC<AddSongsModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/80 backdrop-blur-xs"
         onClick={onClose}
       />
       
@@ -302,7 +302,7 @@ export const AddSongsModal: React.FC<AddSongsModalProps> = ({
                     }`}
                   >
                     {/* Thumbnail */}
-                    <div className="w-20 h-12 rounded bg-gray-700 overflow-hidden flex-shrink-0 relative">
+                    <div className="w-20 h-12 rounded bg-gray-700 overflow-hidden shrink-0 relative">
                       <img
                         src={result.thumbnail}
                         alt={result.title}
@@ -336,7 +336,7 @@ export const AddSongsModal: React.FC<AddSongsModalProps> = ({
                     </div>
 
                     {/* Status indicator */}
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       {isProcessing ? (
                         <Loader2 className="w-4 h-4 text-cyan-400 animate-spin" />
                       ) : isInPlaylist ? (

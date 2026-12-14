@@ -145,7 +145,7 @@ export default function ChecklistItemRow({
           onChange={(e) => setEditContent(e.target.value)}
           onBlur={handleSave}
           onKeyDown={handleKeyDown}
-          className="flex-1 bg-cyber-bg/50 text-cyber-cyan text-xs sm:text-sm px-2 py-1 rounded border border-cyber-cyan/30 focus:outline-none focus:border-cyber-cyan resize-none min-h-[28px]"
+          className="flex-1 bg-cyber-bg/50 text-cyber-cyan text-xs sm:text-sm px-2 py-1 rounded border border-cyber-cyan/30 focus:outline-hidden focus:border-cyber-cyan resize-none min-h-[28px]"
           rows={editContent.split('\n').length || 1}
         />
       ) : (
@@ -154,7 +154,7 @@ export default function ChecklistItemRow({
           onClick={handleContentClick}
           onKeyDown={handleContentKeyDown}
           className={clsx(
-            'flex-1 text-xs sm:text-sm transition-all cursor-text min-w-0 text-left bg-transparent border-none p-0 break-words',
+            'flex-1 text-xs sm:text-sm transition-all cursor-text min-w-0 text-left bg-transparent border-none p-0 wrap-break-word',
             item.isCompleted ? 'opacity-40 line-through' : '',
             'prose prose-sm prose-invert max-w-none',
             '[&_p]:m-0 [&_p]:leading-relaxed [&_p]:text-cyber-cyan',

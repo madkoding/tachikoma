@@ -49,7 +49,7 @@ function GenerateModal({ onClose, onGenerate, isGenerating }: { onClose: () => v
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-cyber-surface border border-cyber-cyan/30 rounded-xl w-full max-w-2xl shadow-2xl shadow-cyber-cyan/10 max-h-[90vh] overflow-auto">
         <div className="p-4 border-b border-cyber-cyan/20 flex items-center justify-between sticky top-0 bg-cyber-surface">
           <h2 className="text-lg font-cyber font-semibold text-cyber-cyan">🎨 {t('images.generate', 'Generate Image')}</h2>
@@ -59,12 +59,12 @@ function GenerateModal({ onClose, onGenerate, isGenerating }: { onClose: () => v
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('images.prompt', 'Prompt')} *</label>
-            <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-none" placeholder={t('images.promptPlaceholder', 'Describe the image you want to generate...')} autoFocus />
+            <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-hidden" placeholder={t('images.promptPlaceholder', 'Describe the image you want to generate...')} autoFocus />
           </div>
 
           <div>
             <label className="block text-xs font-mono text-cyber-cyan/70 uppercase tracking-wider mb-1">{t('images.negativePrompt', 'Negative Prompt')}</label>
-            <input type="text" value={negativePrompt} onChange={(e) => setNegativePrompt(e.target.value)} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none" placeholder={t('images.negativePlaceholder', 'Elements to avoid...')} />
+            <input type="text" value={negativePrompt} onChange={(e) => setNegativePrompt(e.target.value)} className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden" placeholder={t('images.negativePlaceholder', 'Elements to avoid...')} />
           </div>
 
           <div>
@@ -108,7 +108,7 @@ function GenerateModal({ onClose, onGenerate, isGenerating }: { onClose: () => v
 function ImageDetailModal({ image, onClose, onDelete, onToggleFavorite }: { image: GeneratedImage; onClose: () => void; onDelete: () => void; onToggleFavorite: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/90 backdrop-blur-xs flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="bg-cyber-surface border border-cyber-cyan/30 rounded-xl w-full max-w-4xl shadow-2xl shadow-cyber-cyan/10 overflow-hidden max-h-[95vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="p-3 border-b border-cyber-cyan/20 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -240,7 +240,7 @@ export default function ImagesPage() {
     <div className="h-full flex flex-col bg-cyber-bg overflow-hidden">
       <div className="fixed inset-0 pointer-events-none opacity-5" style={{ backgroundImage: 'linear-gradient(to right, cyan 1px, transparent 1px), linear-gradient(to bottom, cyan 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
-      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur relative z-10">
+      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur-sm relative z-10">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-4">
             <button onClick={() => setShowSidebar(!showSidebar)} className="md:hidden p-2 text-cyber-cyan/70 hover:text-cyber-cyan hover:bg-cyber-cyan/10 rounded-lg">
@@ -303,7 +303,7 @@ export default function ImagesPage() {
               {filteredImages.map((img) => (
                 <button key={img.id} onClick={() => setSelectedImage(img as any)} className="group relative aspect-square rounded-xl overflow-hidden border border-cyber-cyan/20 hover:border-cyber-cyan/50 transition-all hover:shadow-lg hover:shadow-cyber-cyan/20">
                   <img src={img.thumbnailUrl || img.url} alt={img.prompt} className="w-full h-full object-cover transition-transform group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                     <div className="absolute bottom-0 left-0 right-0 p-2">
                       <p className="text-white text-xs font-mono truncate">{img.prompt}</p>
                     </div>

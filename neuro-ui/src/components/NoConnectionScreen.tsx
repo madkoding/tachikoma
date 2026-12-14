@@ -11,7 +11,7 @@ interface NoConnectionScreenProps {
 export function NoConnectionScreen({ error, onRetry, isChecking }: NoConnectionScreenProps) {
   const { t } = useTranslation();
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900/95 p-4">
+    <div className="fixed inset-0 z-9999 flex items-center justify-center bg-gray-900/95 p-4">
       <div className="max-w-md w-full bg-gray-900 border-2 border-red-500/50 rounded-lg shadow-2xl overflow-hidden">
         <div className="bg-red-600/90 px-6 py-4 flex items-center gap-3">
           <WifiOff className="w-8 h-8 text-white" />

@@ -139,11 +139,11 @@ export default function ChecklistDetail({ checklist, onBack }: ChecklistDetailPr
   return (
     <div className="flex flex-col h-full bg-cyber-bg overflow-hidden">
       {/* Header */}
-      <div className="p-2 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface flex-shrink-0">
+      <div className="p-2 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface shrink-0">
         <div className="flex items-center gap-2 sm:gap-4 mb-2 sm:mb-4">
           <button
             onClick={onBack}
-            className="md:hidden p-1 sm:p-2 text-cyber-cyan/70 hover:text-cyber-cyan hover:bg-cyber-cyan/10 rounded-lg transition-all flex-shrink-0"
+            className="md:hidden p-1 sm:p-2 text-cyber-cyan/70 hover:text-cyber-cyan hover:bg-cyber-cyan/10 rounded-lg transition-all shrink-0"
           >
             <BackIcon />
           </button>
@@ -153,7 +153,7 @@ export default function ChecklistDetail({ checklist, onBack }: ChecklistDetailPr
               type="text"
               value={editTitle}
               onChange={(e) => setEditTitle(e.target.value)}
-              className="flex-1 bg-transparent text-base sm:text-xl font-cyber font-bold text-cyber-cyan border-b border-cyber-cyan/50 focus:outline-none focus:border-cyber-cyan min-w-0"
+              className="flex-1 bg-transparent text-base sm:text-xl font-cyber font-bold text-cyber-cyan border-b border-cyber-cyan/50 focus:outline-hidden focus:border-cyber-cyan min-w-0"
             />
           ) : (
             <h2 className="flex-1 text-base sm:text-xl font-cyber font-bold text-cyber-cyan truncate">
@@ -161,7 +161,7 @@ export default function ChecklistDetail({ checklist, onBack }: ChecklistDetailPr
             </h2>
           )}
 
-          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {isEditing ? (
               <>
                 <button
@@ -221,7 +221,7 @@ export default function ChecklistDetail({ checklist, onBack }: ChecklistDetailPr
               value={editDescription}
               onChange={(e) => setEditDescription(e.target.value)}
               placeholder={t('checklists.descriptionPlaceholder')}
-              className="w-full bg-cyber-bg/50 text-sm text-cyber-cyan/70 p-2 rounded-lg border border-cyber-cyan/20 focus:outline-none focus:border-cyber-cyan/50 resize-none"
+              className="w-full bg-cyber-bg/50 text-sm text-cyber-cyan/70 p-2 rounded-lg border border-cyber-cyan/20 focus:outline-hidden focus:border-cyber-cyan/50 resize-none"
               rows={2}
             />
             {/* Priority selector */}
@@ -276,7 +276,7 @@ export default function ChecklistDetail({ checklist, onBack }: ChecklistDetailPr
           </div>
           <div className="h-1.5 sm:h-2 bg-cyber-cyan/10 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-cyber-cyan to-cyber-cyan/70 transition-all duration-300"
+              className="h-full bg-linear-to-r from-cyber-cyan to-cyber-cyan/70 transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -329,7 +329,7 @@ export default function ChecklistDetail({ checklist, onBack }: ChecklistDetailPr
 
       {/* Add Item Form */}
       <div className={clsx(
-        "p-2 sm:p-4 border-t border-cyber-cyan/20 bg-cyber-surface flex-shrink-0",
+        "p-2 sm:p-4 border-t border-cyber-cyan/20 bg-cyber-surface shrink-0",
         showMiniPlayerPadding && "mb-20 sm:mb-0"
       )}>
         <form onSubmit={handleAddItem} className="flex gap-2">
@@ -338,12 +338,12 @@ export default function ChecklistDetail({ checklist, onBack }: ChecklistDetailPr
             value={newItemContent}
             onChange={(e) => setNewItemContent(e.target.value)}
             placeholder={t('checklists.addItemPlaceholder')}
-            className="flex-1 bg-cyber-bg/50 text-cyber-cyan px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm rounded-lg border border-cyber-cyan/20 focus:outline-none focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30 min-w-0"
+            className="flex-1 bg-cyber-bg/50 text-cyber-cyan px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm rounded-lg border border-cyber-cyan/20 focus:outline-hidden focus:border-cyber-cyan/50 placeholder:text-cyber-cyan/30 min-w-0"
           />
           <button
             type="submit"
             disabled={!newItemContent.trim()}
-            className="cyber-button disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0 px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm"
+            className="cyber-button disabled:opacity-50 disabled:cursor-not-allowed shrink-0 px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm"
           >
             <PlusIcon />
           </button>

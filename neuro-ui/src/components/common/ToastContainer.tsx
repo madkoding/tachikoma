@@ -26,7 +26,7 @@ export default function ToastContainer() {
           )}
         >
           <div className="flex items-start justify-between gap-2">
-            <span className="text-sm break-words">{toast.message}</span>
+            <span className="text-sm wrap-break-word">{toast.message}</span>
             <button
               onClick={() => dismiss(toast.id)}
               className="text-xs opacity-60 hover:opacity-100 shrink-0"

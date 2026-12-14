@@ -70,7 +70,7 @@ export default function Sidebar({ isOpen, onToggle }: Readonly<SidebarProps>) {
       {/* Overlay for mobile */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/70 z-40 lg:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-black/70 z-40 lg:hidden backdrop-blur-xs"
           onClick={onToggle}
         />
       )}
@@ -84,7 +84,7 @@ export default function Sidebar({ isOpen, onToggle }: Readonly<SidebarProps>) {
         )}
       >
         {/* Glow effect */}
-        <div className="absolute inset-0 bg-gradient-to-b from-cyber-cyan/5 to-transparent pointer-events-none"></div>
+        <div className="absolute inset-0 bg-linear-to-b from-cyber-cyan/5 to-transparent pointer-events-none"></div>
         
         <div className="flex flex-col h-full relative">
           {/* Header */}

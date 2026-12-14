@@ -27,7 +27,7 @@ function SettingsModal({
   const { t } = useTranslation();
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-cyber-surface border border-cyber-cyan/30 rounded-xl w-full max-w-sm shadow-2xl shadow-cyber-cyan/10">
         <div className="p-4 border-b border-cyber-cyan/20 flex items-center justify-between">
           <h2 className="text-lg font-cyber font-semibold text-cyber-cyan">
@@ -162,7 +162,7 @@ function EventModal({
   const COLORS = ['#00d4ff', '#00ff9f', '#ff00ff', '#ff6b00', '#ffff00', '#ef4444', '#a855f7', '#ec4899', '#3b82f6', '#64748b'];
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-cyber-surface border border-cyber-cyan/30 rounded-xl w-full max-w-md shadow-2xl shadow-cyber-cyan/10 max-h-[90vh] overflow-auto">
         <div className="p-4 border-b border-cyber-cyan/20 flex items-center justify-between sticky top-0 bg-cyber-surface">
           <h2 className="text-lg font-cyber font-semibold text-cyber-cyan">
@@ -180,7 +180,7 @@ function EventModal({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none"
+              className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden"
               placeholder={t('calendar.eventTitlePlaceholder', 'Enter event title...')}
               autoFocus
             />
@@ -217,7 +217,7 @@ function EventModal({
                 type="datetime-local"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan font-mono text-sm focus:border-cyber-cyan focus:outline-none"
+                className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan font-mono text-sm focus:border-cyber-cyan focus:outline-hidden"
               />
             </div>
             <div>
@@ -228,7 +228,7 @@ function EventModal({
                 type="datetime-local"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan font-mono text-sm focus:border-cyber-cyan focus:outline-none"
+                className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan font-mono text-sm focus:border-cyber-cyan focus:outline-hidden"
               />
             </div>
           </div>
@@ -248,7 +248,7 @@ function EventModal({
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-none"
+              className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm focus:border-cyber-cyan focus:outline-hidden"
               placeholder={t('calendar.locationPlaceholder', 'Add location...')}
             />
           </div>
@@ -278,7 +278,7 @@ function EventModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-none"
+              className="w-full px-3 py-2 bg-cyber-bg border border-cyber-cyan/30 rounded-lg text-cyber-cyan placeholder-cyber-cyan/30 font-mono text-sm resize-none focus:border-cyber-cyan focus:outline-hidden"
               placeholder={t('calendar.eventDescriptionPlaceholder', 'Optional description...')}
             />
           </div>
@@ -377,7 +377,7 @@ function CalendarGrid({ currentDate, events, weekStart, onSelectDate, onSelectEv
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="grid grid-cols-7 border-b border-cyber-cyan/20 bg-cyber-surface/30 backdrop-blur-sm">
+      <div className="grid grid-cols-7 border-b border-cyber-cyan/20 bg-cyber-surface/30 backdrop-blur-xs">
         {WEEKDAYS.map((day) => (
           <div key={day} className="p-1 sm:p-2 text-center led-weekday uppercase tracking-wider">{day}</div>
         ))}
@@ -444,7 +444,7 @@ function WeekView({ currentDate, events, weekStart, onSelectDate, onSelectEvent 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Header with days */}
-      <div className="grid grid-cols-8 border-b border-cyber-cyan/20 bg-cyber-surface/30 backdrop-blur-sm">
+      <div className="grid grid-cols-8 border-b border-cyber-cyan/20 bg-cyber-surface/30 backdrop-blur-xs">
         <div className="p-2 text-center led-weekday" /> {/* Empty cell for time column */}
         {weekDays.map((date, index) => {
           const isToday = date.getTime() === today.getTime();
@@ -467,7 +467,7 @@ function WeekView({ currentDate, events, weekStart, onSelectDate, onSelectEvent 
       <div className="flex-1 overflow-auto">
         <div className="grid grid-cols-8 min-h-[1200px]">
           {/* Time column */}
-          <div className="border-r border-cyber-cyan/20 bg-cyber-surface/20 backdrop-blur-sm">
+          <div className="border-r border-cyber-cyan/20 bg-cyber-surface/20 backdrop-blur-xs">
             {HOURS.map((hour) => (
               <div key={hour} className="h-12 border-b border-cyber-cyan/15 pr-2 text-right">
                 <span className="led-event-time">{hour.toString().padStart(2, '0')}:00</span>
@@ -539,7 +539,7 @@ function DayView({ currentDate, events, onSelectEvent, onNewEvent }: { currentDa
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-cyber-cyan/20 text-center bg-cyber-surface/30 backdrop-blur-sm">
+      <div className="p-4 border-b border-cyber-cyan/20 text-center bg-cyber-surface/30 backdrop-blur-xs">
         <span className="led-weekday block mb-2">{currentDate.toLocaleDateString(undefined, { weekday: 'long' }).toUpperCase()}</span>
         <span className={`text-2xl inline-block ${isToday ? 'led-calendar-day-today' : 'led-calendar-day'}`} style={{ padding: '8px 16px' }}>
           {currentDate.getDate().toString().padStart(2, '0')}
@@ -567,7 +567,7 @@ function DayView({ currentDate, events, onSelectEvent, onNewEvent }: { currentDa
       <div className="flex-1 overflow-auto">
         <div className="flex min-h-[1200px]">
           {/* Time column */}
-          <div className="w-16 flex-shrink-0 border-r border-cyber-cyan/20 bg-cyber-surface/20 backdrop-blur-sm">
+          <div className="w-16 shrink-0 border-r border-cyber-cyan/20 bg-cyber-surface/20 backdrop-blur-xs">
             {HOURS.map((hour) => (
               <div key={hour} className="h-12 border-b border-cyber-cyan/15 pr-2 text-right flex items-start justify-end">
                 <span className="led-event-time">{hour.toString().padStart(2, '0')}:00</span>
@@ -822,7 +822,7 @@ export default function CalendarPage() {
         </svg>
       </div>
 
-      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur relative z-10">
+      <header className="p-3 sm:p-4 border-b border-cyber-cyan/20 bg-cyber-surface/80 backdrop-blur-sm relative z-10">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-4">
             <h1 className="text-lg sm:text-xl font-cyber font-bold text-cyber-cyan hidden sm:block"><TypewriterText text={t('nav.calendar', 'Calendar')} speed={30} /></h1>
