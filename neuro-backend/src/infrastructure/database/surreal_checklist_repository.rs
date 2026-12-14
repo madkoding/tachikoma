@@ -3,8 +3,7 @@
 //! =============================================================================
 
 use async_trait::async_trait;
-use serde::Deserialize;
-use surrealdb::sql::Thing;
+use surrealdb::types::{RecordId, SurrealValue};
 use uuid::Uuid;
 
 use crate::domain::entities::checklist::{
@@ -13,6 +12,7 @@ use crate::domain::entities::checklist::{
 };
 use crate::domain::errors::DomainError;
 use crate::domain::ports::checklist_repository::ChecklistRepository;
+use crate::infrastructure::database::record_id::record_id_to_uuid;
 use crate::infrastructure::database::DatabasePool;
 
 /// SurrealDB implementation of ChecklistRepository
@@ -22,12 +22,12 @@ pub struct SurrealChecklistRepository {
 }
 
 // =============================================================================
-// Internal Record Types (with SurrealDB Thing IDs)
+// Internal Record Types (with SurrealDB record IDs)
 // =============================================================================
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 struct ChecklistRecord {
-    id: Thing,
+    id: RecordId,
     title: String,
     description: Option<String>,
     priority: i32,
@@ -39,24 +39,26 @@ struct ChecklistRecord {
     updated_at: chrono::DateTime<chrono::Utc>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 struct ChecklistItemRecord {
-    id: Thing,
+    id: RecordId,
     checklist_id: String,
     content: String,
     is_completed: bool,
     completed_at: Option<chrono::DateTime<chrono::Utc>>,
-    #[serde(rename = "item_order")]
+    #[surreal(rename = "item_order")]
     order: i32,
     created_at: chrono::DateTime<chrono::Utc>,
 }
 
-#[derive(Deserialize)]
+#[derive(SurrealValue)]
 struct CountResult {
     count: usize,
 }
 
-#[derive(Deserialize)]
+/// The highest order, read with `ORDER BY ... DESC LIMIT 1`: in SurrealDB 4.x
+/// `math::max` over no rows gives `-inf` instead of no row.
+#[derive(SurrealValue)]
 struct MaxOrderResult {
     max_order: i32,
 }
@@ -65,11 +67,8 @@ struct MaxOrderResult {
 // Helper Functions
 // =============================================================================
 
-fn thing_to_uuid(thing: &Thing) -> Option<Uuid> {
-    match &thing.id {
-        surrealdb::sql::Id::String(s) => Uuid::parse_str(s).ok(),
-        _ => None,
-    }
+fn thing_to_uuid(id: &RecordId) -> Option<Uuid> {
+    record_id_to_uuid(id)
 }
 
 impl From<ChecklistRecord> for Checklist {
@@ -323,7 +322,7 @@ impl ChecklistRepository for SurrealChecklistRepository {
 
         // Get max order
         let mut result = self.pool.client()
-            .query("SELECT math::max(item_order) as max_order FROM checklist_item WHERE checklist_id = $id GROUP ALL")
+            .query("SELECT item_order AS max_order FROM checklist_item WHERE checklist_id = $id ORDER BY max_order DESC LIMIT 1")
             .bind(("id", checklist_id.to_string()))
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;

@@ -3,8 +3,8 @@
 //! =============================================================================
 
 use async_trait::async_trait;
-use serde::{Deserialize, Serialize};
-use surrealdb::sql::Datetime;
+use chrono::{DateTime, Utc};
+use surrealdb::types::SurrealValue;
 use tracing::{debug, instrument};
 use uuid::Uuid;
 
@@ -22,15 +22,29 @@ pub struct SurrealDbRepository {
     pool: DatabasePool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// A memory as selected with `record::id(id) AS id`.
+#[derive(Debug, Clone, SurrealValue)]
 struct MemoryRecord {
     id: String,
     content: String,
     vector: Vec<f32>,
     memory_type: String,
     metadata: serde_json::Value,
-    created_at: Datetime,
-    updated_at: Datetime,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
+    access_count: u64,
+    importance_score: f64,
+}
+
+/// The fields of a memory, written with `CONTENT` (the id is the record's own).
+#[derive(Debug, Clone, SurrealValue)]
+struct MemoryContent {
+    content: String,
+    vector: Vec<f32>,
+    memory_type: String,
+    metadata: serde_json::Value,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
     access_count: u64,
     importance_score: f64,
 }
@@ -40,23 +54,20 @@ impl SurrealDbRepository {
         Self { pool }
     }
 
-    fn to_record(memory: &MemoryNode) -> MemoryRecord {
-        MemoryRecord {
-            id: memory.id.to_string(),
+    fn to_content(memory: &MemoryNode) -> MemoryContent {
+        MemoryContent {
             content: memory.content.clone(),
             vector: memory.vector.clone(),
             memory_type: format!("{:?}", memory.memory_type).to_lowercase(),
             metadata: serde_json::to_value(&memory.metadata).unwrap_or_default(),
-            created_at: Datetime::from(memory.created_at),
-            updated_at: Datetime::from(memory.updated_at),
+            created_at: memory.created_at,
+            updated_at: memory.updated_at,
             access_count: memory.access_count,
             importance_score: memory.importance_score,
         }
     }
 
     fn from_record(record: MemoryRecord) -> Result<MemoryNode, DomainError> {
-        use chrono::{DateTime, Utc};
-
         let memory_type = match record.memory_type.as_str() {
             "fact" => MemoryType::Fact,
             "preference" => MemoryType::Preference,
@@ -68,10 +79,6 @@ impl SurrealDbRepository {
 
         let metadata: MemoryMetadata = serde_json::from_value(record.metadata).unwrap_or_default();
 
-        // Convert surrealdb::Datetime to chrono::DateTime<Utc>
-        let created_at: DateTime<Utc> = record.created_at.0;
-        let updated_at: DateTime<Utc> = record.updated_at.0;
-
         Ok(MemoryNode {
             id: Uuid::parse_str(&record.id)
                 .map_err(|e| DomainError::database(format!("Invalid UUID: {}", e)))?,
@@ -79,8 +86,8 @@ impl SurrealDbRepository {
             vector: record.vector,
             memory_type,
             metadata,
-            created_at,
-            updated_at,
+            created_at: record.created_at,
+            updated_at: record.updated_at,
             access_count: record.access_count,
             importance_score: record.importance_score,
         })
@@ -95,7 +102,7 @@ impl MemoryRepository for SurrealDbRepository {
 
         // Use raw query with individual fields to ensure vector is properly stored
         let sql = r#"
-            CREATE type::thing('memory', $id) SET
+            CREATE type::record('memory', $id) SET
                 content = $content,
                 vector = $vector,
                 memory_type = $memory_type,
@@ -121,8 +128,8 @@ impl MemoryRepository for SurrealDbRepository {
                 "metadata",
                 serde_json::to_value(&memory.metadata).unwrap_or_default(),
             ))
-            .bind(("created_at", Datetime::from(memory.created_at)))
-            .bind(("updated_at", Datetime::from(memory.updated_at)))
+            .bind(("created_at", memory.created_at))
+            .bind(("updated_at", memory.updated_at))
             .bind(("access_count", memory.access_count))
             .bind(("importance_score", memory.importance_score))
             .await
@@ -149,7 +156,7 @@ impl MemoryRepository for SurrealDbRepository {
 
     #[instrument(skip(self))]
     async fn get_by_id(&self, id: Uuid) -> Result<Option<MemoryNode>, DomainError> {
-        let sql = "SELECT meta::id(id) as id, content, vector, memory_type, metadata, created_at, updated_at, access_count, importance_score FROM type::thing('memory', $id)";
+        let sql = "SELECT record::id(id) as id, content, vector, memory_type, metadata, created_at, updated_at, access_count, importance_score FROM type::record('memory', $id)";
 
         let mut response = self
             .pool
@@ -171,12 +178,12 @@ impl MemoryRepository for SurrealDbRepository {
 
     #[instrument(skip(self, memory))]
     async fn update(&self, memory: MemoryNode) -> Result<MemoryNode, DomainError> {
-        let record = Self::to_record(&memory);
+        let record = Self::to_content(&memory);
 
-        // Use raw query to avoid deserialization issues
+        // UPSERT keeps the 1.x behaviour of UPDATE, which created a missing record
         self.pool
             .client()
-            .query("UPDATE type::thing('memory', $id) CONTENT $record")
+            .query("UPSERT type::record('memory', $id) CONTENT $record")
             .bind(("id", memory.id.to_string()))
             .bind(("record", record))
             .await
@@ -191,7 +198,7 @@ impl MemoryRepository for SurrealDbRepository {
         // Use raw query to avoid deserialization issues
         self.pool
             .client()
-            .query("DELETE type::thing('memory', $id)")
+            .query("DELETE type::record('memory', $id)")
             .bind(("id", id.to_string()))
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;
@@ -228,7 +235,7 @@ impl MemoryRepository for SurrealDbRepository {
 
     async fn get_all(&self, limit: usize, offset: usize) -> Result<Vec<MemoryNode>, DomainError> {
         let sql = format!(
-            "SELECT meta::id(id) as id, content, vector, memory_type, metadata, created_at, updated_at, access_count, importance_score FROM memory ORDER BY created_at DESC LIMIT {} START {}",
+            "SELECT record::id(id) as id, content, vector, memory_type, metadata, created_at, updated_at, access_count, importance_score FROM memory ORDER BY created_at DESC LIMIT {} START {}",
             limit, offset
         );
 
@@ -254,7 +261,7 @@ impl MemoryRepository for SurrealDbRepository {
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;
 
-        #[derive(Debug, Deserialize)]
+        #[derive(Debug, SurrealValue)]
         struct CountResult {
             count: usize,
         }
@@ -334,7 +341,7 @@ impl MemoryRepository for SurrealDbRepository {
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;
 
-        #[derive(Debug, serde::Deserialize)]
+        #[derive(Debug, SurrealValue)]
         struct TypeCount {
             memory_type: String,
             cnt: i64,
@@ -370,7 +377,7 @@ impl MemoryRepository for SurrealDbRepository {
         for table in relation_tables {
             let sql = format!("SELECT count() as cnt FROM {}", table);
             if let Ok(mut resp) = self.pool.client().query(&sql).await {
-                #[derive(Debug, serde::Deserialize)]
+                #[derive(Debug, SurrealValue)]
                 struct EdgeCount {
                     cnt: i64,
                 }
@@ -477,39 +484,37 @@ fn cosine_similarity(a: &[f32], b: &[f32]) -> f64 {
 
 use crate::domain::entities::chat::{ChatMessage, Conversation, MessageMetadata, MessageRole};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 struct ConversationRecord {
     id: String,
     title: Option<String>,
-    created_at: Datetime,
-    updated_at: Datetime,
+    created_at: DateTime<Utc>,
+    updated_at: DateTime<Utc>,
     archived: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 struct ChatMessageRecord {
     id: String,
     conversation_id: String,
     role: String,
     content: String,
     metadata: serde_json::Value,
-    created_at: Datetime,
+    created_at: DateTime<Utc>,
 }
 
 impl SurrealDbRepository {
     /// Save a conversation to the database
     pub async fn save_conversation(&self, conversation: &Conversation) -> Result<(), DomainError> {
-        // Use UPDATE which creates if not exists in SurrealDB 1.5.x
+        // UPSERT creates the conversation if it does not exist yet (UPDATE did
+        // so in SurrealDB 1.x)
         // Use time::now() for timestamps to avoid datetime serialization issues
-        let sql = format!(
-            r#"UPDATE conversation:`{}` SET
+        let sql = r#"UPSERT type::record('conversation', $id) SET
                 title = $title,
                 created_at = time::now(),
                 updated_at = time::now(),
                 archived = $archived
-            "#,
-            conversation.id
-        );
+            "#;
 
         tracing::info!(
             conversation_id = %conversation.id,
@@ -521,7 +526,8 @@ impl SurrealDbRepository {
         let result = self
             .pool
             .client()
-            .query(&sql)
+            .query(sql)
+            .bind(("id", conversation.id.to_string()))
             .bind(("title", conversation.title.clone()))
             .bind(("archived", conversation.archived))
             .await;
@@ -545,18 +551,15 @@ impl SurrealDbRepository {
 
     /// Save a chat message to the database
     pub async fn save_message(&self, message: &ChatMessage) -> Result<(), DomainError> {
-        // Use UPDATE to upsert the message
+        // Use UPSERT to create or replace the message (UPDATE did so in 1.x)
         // Use time::now() for timestamps to avoid datetime serialization issues
-        let sql = format!(
-            r#"UPDATE chat_message:`{}` SET
+        let sql = r#"UPSERT type::record('chat_message', $id) SET
                 conversation_id = $conversation_id,
                 role = $role,
                 content = $content,
                 metadata = $metadata,
                 created_at = time::now()
-            "#,
-            message.id
-        );
+            "#;
 
         let role = match message.role {
             MessageRole::User => "user",
@@ -567,7 +570,8 @@ impl SurrealDbRepository {
 
         self.pool
             .client()
-            .query(&sql)
+            .query(sql)
+            .bind(("id", message.id.to_string()))
             .bind(("conversation_id", message.conversation_id.to_string()))
             .bind(("role", role))
             .bind(("content", message.content.clone()))
@@ -584,15 +588,13 @@ impl SurrealDbRepository {
     /// Get a conversation by ID with its messages
     pub async fn get_conversation(&self, id: Uuid) -> Result<Option<Conversation>, DomainError> {
         // Get conversation record using direct record ID syntax
-        let sql = format!(
-            "SELECT meta::id(id) as id, title, created_at, updated_at, archived FROM conversation:`{}`",
-            id
-        );
+        let sql = "SELECT record::id(id) as id, title, created_at, updated_at, archived FROM type::record('conversation', $id)";
 
         let mut response = self
             .pool
             .client()
-            .query(&sql)
+            .query(sql)
+            .bind(("id", id.to_string()))
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;
 
@@ -608,16 +610,12 @@ impl SurrealDbRepository {
         // Get messages for this conversation
         let messages = self.get_messages_for_conversation(id).await?;
 
-        use chrono::{DateTime, Utc};
-        let created_at: DateTime<Utc> = record.created_at.0;
-        let updated_at: DateTime<Utc> = record.updated_at.0;
-
         Ok(Some(Conversation {
             id: Uuid::parse_str(&record.id).map_err(|e| DomainError::database(e.to_string()))?,
             title: record.title,
             messages,
-            created_at,
-            updated_at,
+            created_at: record.created_at,
+            updated_at: record.updated_at,
             archived: record.archived,
         }))
     }
@@ -628,7 +626,7 @@ impl SurrealDbRepository {
         conversation_id: Uuid,
     ) -> Result<Vec<ChatMessage>, DomainError> {
         let sql = r#"
-            SELECT meta::id(id) as id, conversation_id, role, content, metadata, created_at 
+            SELECT record::id(id) as id, conversation_id, role, content, metadata, created_at 
             FROM chat_message 
             WHERE conversation_id = $conversation_id 
             ORDER BY created_at ASC
@@ -648,8 +646,7 @@ impl SurrealDbRepository {
 
         let mut messages = Vec::new();
         for record in records {
-            use chrono::{DateTime, Utc};
-            let created_at: DateTime<Utc> = record.created_at.0;
+            let created_at = record.created_at;
 
             let role = match record.role.as_str() {
                 "user" => MessageRole::User,
@@ -681,7 +678,7 @@ impl SurrealDbRepository {
     pub async fn list_conversations(
         &self,
     ) -> Result<Vec<(Uuid, Option<String>, chrono::DateTime<chrono::Utc>)>, DomainError> {
-        let sql = "SELECT meta::id(id) as id, title, updated_at FROM conversation ORDER BY updated_at DESC";
+        let sql = "SELECT record::id(id) as id, title, updated_at FROM conversation ORDER BY updated_at DESC";
 
         tracing::debug!("Executing list_conversations query");
 
@@ -691,11 +688,11 @@ impl SurrealDbRepository {
         })?;
 
         // Use a simpler struct for the response since we're only selecting 3 fields
-        #[derive(Debug, Deserialize)]
+        #[derive(Debug, SurrealValue)]
         struct ListRecord {
             id: String,
             title: Option<String>,
-            updated_at: Datetime,
+            updated_at: DateTime<Utc>,
         }
 
         let records: Vec<ListRecord> = response.take(0).map_err(|e| {
@@ -707,8 +704,7 @@ impl SurrealDbRepository {
 
         let mut result = Vec::new();
         for record in records {
-            use chrono::{DateTime, Utc};
-            let updated_at: DateTime<Utc> = record.updated_at.0;
+            let updated_at = record.updated_at;
             // Skip records with invalid UUIDs (like test data)
             if let Ok(id) = Uuid::parse_str(&record.id) {
                 result.push((id, record.title, updated_at));
@@ -733,7 +729,7 @@ impl SurrealDbRepository {
         // Delete conversation
         self.pool
             .client()
-            .query("DELETE type::thing('conversation', $id)")
+            .query("DELETE type::record('conversation', $id)")
             .bind(("id", id.to_string()))
             .await
             .map_err(|e| DomainError::database(e.to_string()))?;

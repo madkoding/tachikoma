@@ -19,7 +19,6 @@ use chrono::Utc;
 use futures::stream::Stream;
 use serde_json::json;
 use std::{convert::Infallible, sync::Arc, time::Duration};
-use surrealdb::sql::Datetime;
 use tokio::sync::mpsc;
 use tracing::{error, warn};
 use uuid::Uuid;
@@ -369,7 +368,7 @@ pub async fn get_conversation(
     Path(id): Path<Uuid>,
 ) -> impl IntoResponse {
     // Get conversation
-    let conv_sql = "SELECT * FROM type::thing('conversation', $id)";
+    let conv_sql = "SELECT * FROM type::record('conversation', $id)";
     let conv_result = state
         .db
         .client()
@@ -427,7 +426,7 @@ pub async fn delete_conversation(
         .await;
 
     // Delete conversation
-    let sql = "DELETE type::thing('conversation', $id)";
+    let sql = "DELETE type::record('conversation', $id)";
     match state
         .db
         .client()
@@ -461,7 +460,7 @@ async fn create_conversation(state: &Arc<AppState>) -> Result<Uuid, String> {
     let now = Utc::now();
 
     let sql = r#"
-        CREATE type::thing('conversation', $id) SET
+        CREATE type::record('conversation', $id) SET
             title = NONE,
             created_at = $now,
             updated_at = $now,
@@ -474,7 +473,7 @@ async fn create_conversation(state: &Arc<AppState>) -> Result<Uuid, String> {
         .client()
         .query(sql)
         .bind(("id", id.to_string()))
-        .bind(("now", Datetime::from(now)))
+        .bind(("now", now))
         .await
         .map_err(|e| e.to_string())?;
 
@@ -509,7 +508,7 @@ async fn save_message(
     let now = Utc::now();
 
     let sql = r#"
-        CREATE type::thing('chat_message', $id) SET
+        CREATE type::record('chat_message', $id) SET
             conversation_id = $conversation_id,
             role = $role,
             content = $content,
@@ -525,13 +524,13 @@ async fn save_message(
         .bind(("conversation_id", conversation_id.to_string()))
         .bind(("role", role.to_string()))
         .bind(("content", content))
-        .bind(("now", Datetime::from(now)))
+        .bind(("now", now))
         .await
         .map_err(|e| e.to_string())?;
 
     // Update conversation
     let update_sql = r#"
-        UPDATE type::thing('conversation', $id) SET
+        UPDATE type::record('conversation', $id) SET
             updated_at = $now,
             message_count = message_count + 1
     "#;
@@ -541,7 +540,7 @@ async fn save_message(
         .client()
         .query(update_sql)
         .bind(("id", conversation_id.to_string()))
-        .bind(("now", Datetime::from(now)))
+        .bind(("now", now))
         .await
         .map_err(|e| e.to_string())?;
 

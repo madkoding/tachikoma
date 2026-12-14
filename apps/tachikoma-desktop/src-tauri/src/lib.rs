@@ -170,7 +170,9 @@ fn set_state(handle: &tauri::AppHandle, name: &str, state: &str, pid: Option<u32
 }
 
 fn default_specs(data_dir: &Path) -> Vec<SidecarSpec> {
-    let db_path = data_dir.join("surrealdb.db");
+    // SurrealDB 4 stores data with SurrealKV only. A new directory keeps the
+    // data written by SurrealDB 1.x (`surrealdb.db`) untouched for migration.
+    let db_path = data_dir.join("surrealdb-v4.db");
     // Microservices read env vars with sane defaults (see neuro_common::Config),
     // so no args are needed. Voice is excluded: it needs the external Piper
     // binary + voice models, and the backend already embeds a VoiceEngine.
@@ -186,7 +188,7 @@ fn default_specs(data_dir: &Path) -> Vec<SidecarSpec> {
                 std::env::var("SURREAL_PASS").unwrap_or_else(|_| "root".into()),
                 "--log".into(),
                 "warn".into(),
-                format!("file:{}", db_path.display()),
+                format!("surrealkv://{}", db_path.display()),
             ],
             health_port: 8000,
             restart_on_exit: true,
@@ -271,6 +273,10 @@ mod tests {
     fn default_specs_orders_surrealdb_first() {
         let specs = default_specs(Path::new("/tmp"));
         assert_eq!(specs.first().unwrap().name, "surrealdb");
+        assert_eq!(
+            specs[0].args.last().unwrap(),
+            "surrealkv:///tmp/surrealdb-v4.db"
+        );
         assert_eq!(specs[1].name, "backend");
         assert!(specs.iter().all(|s| s.restart_on_exit));
     }

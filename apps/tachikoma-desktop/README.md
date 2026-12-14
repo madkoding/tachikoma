@@ -19,11 +19,12 @@ tachikoma-desktop/
 ## Build
 
 ```bash
-# 1. Provide the vendored SurrealDB binary (required, not compiled from source)
+# 1. Provide the vendored SurrealDB v4.1.0 binary (required, not compiled from source).
+#    v4.1.0 is published as a Docker image (no GitHub release asset), so copy it out:
 mkdir -p vendor
-curl -L -o /tmp/surreal.tgz https://github.com/surrealdb/surrealdb/releases/download/v3.2.0/surreal-v3.2.0.linux-amd64.tgz
-tar xzf /tmp/surreal.tgz -C /tmp
-cp /tmp/surreal vendor/surrealdb-x86_64-unknown-linux-gnu
+docker create --name surreal-v4 surrealdb/surrealdb:v4.1.0
+docker cp surreal-v4:/surreal vendor/surrealdb-x86_64-unknown-linux-gnu
+docker rm surreal-v4
 chmod +x vendor/surrealdb-x86_64-unknown-linux-gnu
 
 # 2. Build the sidecars (SurrealDB + backend + 5 microservices)

@@ -3,8 +3,9 @@
 //! =============================================================================
 
 use chrono::{DateTime, Utc};
+use neuro_common::db::record_id_to_uuid;
 use serde::{Deserialize, Serialize};
-use surrealdb::sql::Thing;
+use surrealdb::types::{RecordId, RecordIdKey, SurrealValue};
 use uuid::Uuid;
 
 /// Memory types
@@ -96,18 +97,18 @@ pub struct Memory {
 }
 
 /// Database record for deserialization
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 pub struct MemoryRecord {
-    pub id: Thing,
+    pub id: RecordId,
     pub content: String,
     pub memory_type: String,
-    #[serde(default)]
+    #[surreal(default)]
     pub vector: Vec<f32>,
-    #[serde(default)]
+    #[surreal(default)]
     pub metadata: serde_json::Value,
-    #[serde(default = "default_importance")]
+    #[surreal(default = "default_importance")]
     pub importance_score: f64,
-    #[serde(default)]
+    #[surreal(default)]
     pub access_count: i32,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
@@ -117,12 +118,18 @@ fn default_importance() -> f64 {
     0.5
 }
 
+/// UUID stored as the record key: the nil UUID for a string key that is not a
+/// UUID, and a fresh one for any other kind of key (as with surrealdb 1.x).
+fn record_key_uuid(id: &RecordId) -> Uuid {
+    match &id.key {
+        RecordIdKey::String(_) | RecordIdKey::Uuid(_) => record_id_to_uuid(id).unwrap_or_default(),
+        _ => Uuid::new_v4(),
+    }
+}
+
 impl MemoryRecord {
     pub fn into_memory(self) -> Memory {
-        let id = match &self.id.id {
-            surrealdb::sql::Id::String(s) => Uuid::parse_str(s).unwrap_or_default(),
-            _ => Uuid::new_v4(),
-        };
+        let id = record_key_uuid(&self.id);
 
         let memory_type = self.memory_type.parse().unwrap_or(MemoryType::Fact);
         let metadata: MemoryMetadata = serde_json::from_value(self.metadata).unwrap_or_default();
@@ -154,17 +161,17 @@ pub struct Relation {
 }
 
 /// Database record for relation
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, SurrealValue)]
 pub struct RelationRecord {
-    #[serde(rename = "in")]
-    pub from: Thing,
-    #[serde(rename = "out")]
-    pub to: Thing,
-    #[serde(default = "default_relation_type")]
+    #[surreal(rename = "in")]
+    pub from: RecordId,
+    #[surreal(rename = "out")]
+    pub to: RecordId,
+    #[surreal(default = "default_relation_type")]
     pub relation_type: String,
-    #[serde(default = "default_confidence")]
+    #[surreal(default = "default_confidence")]
     pub confidence: f64,
-    #[serde(default)]
+    #[surreal(default)]
     pub metadata: serde_json::Value,
     pub created_at: DateTime<Utc>,
 }
@@ -179,14 +186,8 @@ fn default_confidence() -> f64 {
 
 impl RelationRecord {
     pub fn into_relation(self) -> Relation {
-        let from_id = match &self.from.id {
-            surrealdb::sql::Id::String(s) => Uuid::parse_str(s).unwrap_or_default(),
-            _ => Uuid::new_v4(),
-        };
-        let to_id = match &self.to.id {
-            surrealdb::sql::Id::String(s) => Uuid::parse_str(s).unwrap_or_default(),
-            _ => Uuid::new_v4(),
-        };
+        let from_id = record_key_uuid(&self.from);
+        let to_id = record_key_uuid(&self.to);
 
         Relation {
             from_id,
@@ -296,10 +297,40 @@ mod tests {
 
     #[test]
     fn relation_record_defaults_deserialize() {
-        let json = r#"{"in":{"tb":"m","id":{"String":"00000000-0000-0000-0000-000000000000"}},"out":{"tb":"m","id":{"String":"00000000-0000-0000-0000-000000000000"}},"created_at":"2024-01-01T00:00:00Z"}"#;
-        let rec: RelationRecord = serde_json::from_str(json).unwrap();
+        let nil = "00000000-0000-0000-0000-000000000000";
+        let mut obj = surrealdb::types::Object::new();
+        obj.insert("in", RecordId::new("m", nil));
+        obj.insert("out", RecordId::new("m", nil));
+        obj.insert(
+            "created_at",
+            "2024-01-01T00:00:00Z".parse::<DateTime<Utc>>().unwrap(),
+        );
+        let rec = RelationRecord::from_value(surrealdb::types::Value::Object(obj)).unwrap();
         assert_eq!(rec.relation_type, "related_to");
         assert_eq!(rec.confidence, 1.0);
+        let relation = rec.into_relation();
+        assert_eq!(relation.from_id, Uuid::nil());
+        assert_eq!(relation.to_id, Uuid::nil());
+    }
+
+    #[test]
+    fn memory_record_keeps_uuid_key() {
+        let id = Uuid::new_v4();
+        let now = Utc::now();
+        let mut obj = surrealdb::types::Object::new();
+        obj.insert("id", RecordId::new("memory", id.to_string()));
+        obj.insert("content", "hola");
+        obj.insert("memory_type", "preference");
+        obj.insert("created_at", now);
+        obj.insert("updated_at", now);
+        let memory = MemoryRecord::from_value(surrealdb::types::Value::Object(obj))
+            .unwrap()
+            .into_memory();
+        assert_eq!(memory.id, id);
+        assert_eq!(memory.memory_type, MemoryType::Preference);
+        assert_eq!(memory.importance_score, 0.5);
+        assert_eq!(memory.access_count, 0);
+        assert!(memory.vector.is_empty());
     }
 
     #[test]
