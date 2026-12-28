@@ -16,20 +16,26 @@ pub struct HardwareProfile {
     pub vram_gb: f64,
 }
 
-/// Best-effort hardware snapshot. Never blocks on GPU tooling for long.
+/// Best-effort hardware snapshot: whatever cannot be read stays at 0. Never blocks
+/// on GPU tooling for long.
 pub fn detect() -> HardwareProfile {
     use sysinfo::{Disks, System};
-    let mut sys = System::new_all();
-    sys.refresh_all();
+    let (cpu_cores, ram_gb) = System::new_all()
+        .map(|mut sys| {
+            sys.refresh_all();
+            let ram_gb = sys.total_memory() as f64 / 1024.0 / 1024.0 / 1024.0;
+            (sys.cpus().len(), ram_gb)
+        })
+        .unwrap_or_default();
 
-    let cpu_cores = sys.cpus().len();
-    let ram_gb = sys.total_memory() as f64 / 1024.0 / 1024.0 / 1024.0;
-
-    let disks = Disks::new_with_refreshed_list();
-    let disk_free_gb = disks
-        .iter()
-        .map(|d| d.available_space() as f64 / 1024.0 / 1024.0 / 1024.0)
-        .fold(0.0, f64::max);
+    let disk_free_gb = Disks::new_with_refreshed_list()
+        .map(|disks| {
+            disks
+                .iter()
+                .map(|d| d.available_space() as f64 / 1024.0 / 1024.0 / 1024.0)
+                .fold(0.0, f64::max)
+        })
+        .unwrap_or_default();
 
     let (gpu_vendor, gpu_model, vram_gb) = detect_gpu();
 
